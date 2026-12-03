@@ -2033,7 +2033,7 @@
               </button>
             </div>
             <div class="sub-status-row">
-              <span id="progress-text" class="progress-subtitle">0/59 itens (0%)</span>
+              <span id="progress-text" class="progress-subtitle">0/0 itens (0%)</span>
               <span id="connection-badge" class="conn-dot-wrap">
                 <span class="conn-dot"></span>
                 <span id="connection-text">Offline pronto</span>
@@ -2541,8 +2541,8 @@
             <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </div>
           <div>
-            <div class="setting-title">Restaurar Lista Original (59 itens)</div>
-            <div class="setting-desc">Volta a lista inicial completa deste mês</div>
+            <div class="setting-title">Limpar lista e começar do zero</div>
+            <div class="setting-desc">Remove todos os itens deste mês para você montar sua lista do zero</div>
           </div>
         </div>
         <span class="text-danger" style="font-size: 0.78rem; font-weight: 800;">Restaurar ›</span>
@@ -2963,7 +2963,7 @@
             </label>
             <label class="month-template-option">
               <input type="radio" name="month-template" value="default59" style="margin-top: 2px; accent-color: var(--accent);" />
-              <div><strong>Lista padrão original (59 itens)</strong><div style="font-size: 0.72rem; color: var(--text-secondary);">Começa com os 59 itens originais.</div></div>
+              <div><strong>Lista padrão original</strong><div style="font-size: 0.72rem; color: var(--text-secondary);">Começa com os 59 itens originais.</div></div>
             </label>
             <label class="month-template-option" style="margin-bottom: 0;">
               <input type="radio" name="month-template" value="empty" style="margin-top: 2px; accent-color: var(--accent);" />
@@ -3091,67 +3091,7 @@
 
     const DEFAULT_CATEGORY_ORDER = CATEGORIES.map((c) => c.id);
 
-    const INITIAL_ITEMS = [
-      { id: 'init-1', category: 'frutas', name: 'Banana', qty: '3 a 4 palmas (metade madura, metade verde)', checked: false, price: '' },
-      { id: 'init-2', category: 'frutas', name: 'Abacaxi', qty: '2 unidades grandes', checked: false, price: '' },
-      { id: 'init-3', category: 'frutas', name: 'Uva sem semente', qty: '3 a 4 bandejas', checked: false, price: '' },
-      { id: 'init-4', category: 'frutas', name: 'Morango', qty: '3 bandejas (congelar 2)', checked: false, price: '' },
-      { id: 'init-5', category: 'frutas', name: 'Tangerina', qty: '15 a 20 unidades', checked: false, price: '' },
-      { id: 'init-6', category: 'frutas', name: 'Pera', qty: '10 a 12 unidades (metade firme)', checked: false, price: '' },
-      { id: 'init-7', category: 'legumes', name: 'Alho', qty: '3 a 4 cabeças (ou 200 g)', checked: false, price: '' },
-      { id: 'init-8', category: 'legumes', name: 'Alface', qty: '2 pés', checked: false, price: '' },
-      { id: 'init-9', category: 'legumes', name: 'Rúcula', qty: '1 maço', checked: false, price: '' },
-      { id: 'init-10', category: 'legumes', name: 'Repolho', qty: '', checked: false, price: '' },
-      { id: 'init-11', category: 'legumes', name: 'Abóbora cabotiá', qty: '1 kg', checked: false, price: '' },
-      { id: 'init-12', category: 'legumes', name: 'Batata-doce', qty: '1 kg', checked: false, price: '' },
-      { id: 'init-13', category: 'legumes', name: 'Cenoura', qty: '1 kg', checked: false, price: '' },
-      { id: 'init-14', category: 'legumes', name: 'Cebola', qty: '1,5 kg', checked: false, price: '' },
-      { id: 'init-15', category: 'legumes', name: 'Limão', qty: '10 unidades', checked: false, price: '' },
-      { id: 'init-16', category: 'legumes', name: 'Abobrinha', qty: '3 a 4 unidades', checked: false, price: '' },
-      { id: 'init-17', category: 'legumes', name: 'Berinjela', qty: '2 a 3 unidades', checked: false, price: '' },
-      { id: 'init-18', category: 'legumes', name: 'Brócolis', qty: '2 unidades', checked: false, price: '' },
-      { id: 'init-19', category: 'legumes', name: 'Pepino', qty: '3 a 4 unidades', checked: false, price: '' },
-      { id: 'init-20', category: 'legumes', name: 'Tomate', qty: '1,5 kg', checked: false, price: '' },
-      { id: 'init-21', category: 'legumes', name: 'Cheiro-verde / coentro', qty: '', checked: false, price: '' },
-      { id: 'init-22', category: 'carnes', name: 'Filé de peixe (tilápia, merluza ou pescada)', qty: '2 kg a 2,5 kg', checked: false, price: '' },
-      { id: 'init-23', category: 'carnes', name: 'Camarão limpo', qty: '500 g a 1 kg', checked: false, price: '' },
-      { id: 'init-24', category: 'carnes', name: 'Filé de peito de frango (Filipe)', qty: '3 kg a 4 kg', checked: false, price: '' },
-      { id: 'init-25', category: 'carnes', name: 'Atum sólido ou ralado', qty: '10 a 12 latas', checked: false, price: '' },
-      { id: 'init-26', category: 'carnes', name: 'Ovos', qty: '4 a 5 cartelas agora + 4 a 5 na metade do mês', checked: false, price: '' },
-      { id: 'init-27', category: 'laticinios', name: 'Ricota', qty: '400 g', checked: false, price: '' },
-      { id: 'init-28', category: 'laticinios', name: 'Requeijão light', qty: '400 g', checked: false, price: '' },
-      { id: 'init-29', category: 'laticinios', name: 'Doce de leite', qty: '1 pote (350 g a 400 g)', checked: false, price: '' },
-      { id: 'init-30', category: 'laticinios', name: 'Iogurte natural', qty: '6 a 8 garrafas (850 g a 1 kg)', checked: false, price: '' },
-      { id: 'init-31', category: 'laticinios', name: 'Queijo coalho ou muçarela', qty: '1,5 kg a 2 kg', checked: false, price: '' },
-      { id: 'init-32', category: 'laticinios', name: 'Queijo parmesão ralado', qty: '3 a 4 pacotes (50 g)', checked: false, price: '' },
-      { id: 'init-33', category: 'padaria', name: 'Massa de pastel fresca', qty: '2 rolos (400 g a 500 g)', checked: false, price: '' },
-      { id: 'init-34', category: 'padaria', name: 'Pão de forma 100% integral', qty: '6 a 8 pacotes', checked: false, price: '' },
-      { id: 'init-35', category: 'padaria', name: 'Macarrão variados', qty: '3 pacotes (500 g)', checked: false, price: '' },
-      { id: 'init-36', category: 'mercearia', name: 'Leite de coco', qty: '2 a 3 garrafinhas/caixinhas (200 ml)', checked: false, price: '' },
-      { id: 'init-37', category: 'mercearia', name: 'Coco ralado sem açúcar ou em flocos', qty: '2 pacotes (100 g)', checked: false, price: '' },
-      { id: 'init-38', category: 'mercearia', name: 'Leite em pó', qty: '3 a 4 pacotes (400 g)', checked: false, price: '' },
-      { id: 'init-39', category: 'mercearia', name: 'Arroz parboilizado ou integral', qty: '5 kg', checked: false, price: '' },
-      { id: 'init-40', category: 'mercearia', name: 'Feijão', qty: '2 kg', checked: false, price: '' },
-      { id: 'init-41', category: 'mercearia', name: 'Aveia em flocos finos', qty: '1,5 kg a 2 kg', checked: false, price: '' },
-      { id: 'init-42', category: 'mercearia', name: 'Flocão de milho (cuscuz)', qty: '4 pacotes (500 g)', checked: false, price: '' },
-      { id: 'init-43', category: 'mercearia', name: 'Goma de tapioca hidratada', qty: '3 a 4 pacotes (500 g)', checked: false, price: '' },
-      { id: 'init-44', category: 'mercearia', name: 'Proteína Texturizada de Soja (PTS)', qty: '2 pacotes (400 g)', checked: false, price: '' },
-      { id: 'init-45', category: 'mercearia', name: 'Milho verde', qty: '4 unidades', checked: false, price: '' },
-      { id: 'init-46', category: 'mercearia', name: 'Ervilha', qty: '3 unidades', checked: false, price: '' },
-      { id: 'init-47', category: 'mercearia', name: 'Semente de chia', qty: '250 g a 300 g', checked: false, price: '' },
-      { id: 'init-48', category: 'mercearia', name: 'Azeite de oliva extra virgem', qty: '500 ml', checked: false, price: '' },
-      { id: 'init-49', category: 'temperos', name: 'Molho de tomate natural ou pelado', qty: '6 a 8 sachês/latas', checked: false, price: '' },
-      { id: 'init-50', category: 'temperos', name: 'Creme de leite', qty: '4 a 6 caixinhas (200 g)', checked: false, price: '' },
-      { id: 'init-51', category: 'temperos', name: 'Maionese', qty: '500 g', checked: false, price: '' },
-      { id: 'init-52', category: 'temperos', name: 'Ketchup', qty: '1 frasco', checked: false, price: '' },
-      { id: 'init-53', category: 'temperos', name: 'Mostarda', qty: '1 frasco', checked: false, price: '' },
-      { id: 'init-54', category: 'temperos', name: 'Vinagre', qty: '750 ml', checked: false, price: '' },
-      { id: 'init-55', category: 'temperos', name: 'Temperos secos (páprica defumada, cúrcuma, orégano, fermento)', qty: '', checked: false, price: '' },
-      { id: 'init-56', category: 'bebidas', name: 'Café (descafeinado / tradicional)', qty: '500 g total', checked: false, price: '' },
-      { id: 'init-57', category: 'bebidas', name: 'Chá de hortelã', qty: '1 a 2 caixas', checked: false, price: '' },
-      { id: 'init-58', category: 'bebidas', name: 'Chá de camomila', qty: '1 a 2 caixas', checked: false, price: '' },
-      { id: 'init-59', category: 'bebidas', name: 'Chá de erva-doce ou espinheira-santa', qty: '1 a 2 caixas', checked: false, price: '' },
-    ];
+    const INITIAL_ITEMS = [];
 
     /**
      * =========================================================================
@@ -5066,7 +5006,7 @@
     }
     function copyCoupleInviteMessage() {
       if (!state.coupleRoomCode) return;
-      copyTextToClipboard(`Vamos fazer a feira juntos! Abra o app Feirê, toque em "Casal" e entre com o código: *${state.coupleRoomCode}*`);
+      copyTextToClipboard(`Vamos fazer a feira juntos pelo Feirê!\n\n1. Baixe o app: https://felipehenque16-cyber.github.io/abastecendo-a-nave/\n2. Abra o Feirê, toque em "Casal" e entre com o código: ${state.coupleRoomCode}\n\nCódigo da lista: ${state.coupleRoomCode}`);
       showToast('Convite copiado para o WhatsApp!');
     }
 
@@ -5207,7 +5147,7 @@
         msgEl.textContent = 'Todos os itens que já estão no carrinho serão removidos da lista deste mês.';
       } else if (action === 'restoreDefault') {
         titleEl.textContent = 'Restaurar lista padrão';
-        msgEl.textContent = 'A lista deste mês será substituída pelos 59 itens originais.';
+        msgEl.textContent = 'Todos os itens deste mês serão removidos.';
       } else if (action === 'deleteMonth') {
         titleEl.textContent = 'Excluir lista do mês';
         msgEl.textContent = `Deseja excluir permanentemente a lista de ${formatMonthLabel(pendingDeleteMonthId)}?`;
@@ -5231,10 +5171,10 @@
         renderApp();
         showToast('Itens marcados removidos');
       } else if (action === 'restoreDefault') {
-        state.items = INITIAL_ITEMS.map((item) => ({ ...item }));
+        state.items = [];
         saveItems();
         renderApp();
-        showToast('Lista original restaurada!');
+        showToast('Lista limpa. Adicione somente o que precisar!');
       } else if (action === 'deleteMonth') {
         executeDeleteMonth(monthToDelete);
       }
