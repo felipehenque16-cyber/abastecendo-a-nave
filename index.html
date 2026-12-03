@@ -1562,6 +1562,20 @@
     /* =========================================================================
        9. MODAIS, BOTÕES DE FORMULÁRIO & TOAST
        ========================================================================= */
+    .auth-gate {
+      z-index: 9999;
+      align-items: center;
+      background: var(--bg-app, #f5f7f5);
+      padding: 22px;
+    }
+    .auth-gate-card {
+      max-height: none;
+      border-radius: 24px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+    }
+    .auth-gate .sheet-grabber,
+    .auth-gate #auth-close-btn { display: none; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -2993,19 +3007,19 @@
   </div>
 
   <!-- 10. Conta Google & Sincronização na Nuvem -->
-  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal-card" style="max-width: 420px;">
+  <div id="auth-modal" class="modal-backdrop hidden auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card auth-gate-card" style="max-width: 420px;">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="auth-modal-title" class="modal-title">Conta Google &amp; Nuvem</h2>
-        <button type="button" class="icon-btn" onclick="closeAuthModal()" aria-label="Fechar">
+        <h2 id="auth-modal-title" class="modal-title">Bem-vindo ao Feirê</h2>
+        <button id="auth-close-btn" type="button" class="icon-btn" onclick="closeAuthModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div id="auth-logged-out-view" style="display: flex; flex-direction: column; gap: 12px;">
           <p style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.45;">
-            Entre com sua conta <strong>Google</strong> para salvar todas as suas listas mensais, corredores personalizados e históricos na nuvem com acesso em qualquer aparelho.
+            Entre com sua conta <strong>Google</strong> para começar. Suas listas ficam salvas e disponíveis quando você voltar, inclusive em outros aparelhos.
           </p>
           <button id="google-signin-btn" type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="signInWithGoogleAccount()">
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -5470,6 +5484,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       GoogleAuthProvider,
       signInWithPopup,
       signInWithRedirect,
@@ -5496,11 +5512,13 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    await setPersistence(auth, browserLocalPersistence);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
     let currentGoogleUser = null;
+    let authGateActive = true;
     let cloudSyncDebounce = null;
     let isApplyingCloudData = false;
 
@@ -5660,6 +5678,7 @@
     };
 
     window.closeAuthModal = function () {
+      if (!currentGoogleUser || currentGoogleUser.isAnonymous) return;
       closeModal("auth-modal");
     };
 
@@ -5701,9 +5720,18 @@
 
     onAuthStateChanged(auth, async (user) => {
       updateGoogleAuthUI(user);
-      if (user && !user.isAnonymous) {
-        await loadOrMergeCloudData(user);
+      const isLoggedIn = Boolean(user && !user.isAnonymous);
+      if (!isLoggedIn) {
+        authGateActive = true;
+        document.getElementById("auth-modal-title").textContent = "Bem-vindo ao Feirê";
+        openModal("auth-modal");
+        return;
       }
+      if (authGateActive) {
+        closeModal("auth-modal");
+        authGateActive = false;
+      }
+      await loadOrMergeCloudData(user);
     });
   </script>
 </body>
