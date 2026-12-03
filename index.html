@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Lista de Feira" />
-  <meta name="application-name" content="Lista de Feira" />
-  <meta name="description" content="Lista de Feira com design editorial C&A, 100% offline, sincronização em casal e controle de orçamento." />
+  <meta name="apple-mobile-web-app-title" content="Feirê" />
+  <meta name="application-name" content="Feirê" />
+  <meta name="description" content="Feirê: lista de feira e supermercado com design editorial, uso offline, sincronização em casal e controle de orçamento, 100% offline, sincronização em casal e controle de orçamento." />
   <link id="pwa-manifest" rel="manifest" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
 
-  <title>Lista de Feira</title>
+  <title>Feirê</title>
 
   <style>
     /* =========================================================================
@@ -2018,7 +2018,7 @@
           </div>
           <div class="brand-titles">
             <div class="title-row">
-              <h1 class="app-title">Lista de Feira</h1>
+              <h1 class="app-title">Feirê</h1>
               <button
                 id="month-selector-btn"
                 type="button"
@@ -4993,7 +4993,7 @@
 
     function copyListToWhatsApp(onlyPending = false) {
       const monthTitle = formatMonthLabel(state.activeMonthId);
-      const lines = [onlyPending ? `*🛒 O que faltou na Feira (${monthTitle}):*` : `*🛒 Lista de Feira — ${monthTitle}*`];
+      const lines = [onlyPending ? `*🛒 O que faltou na Feira (${monthTitle}):*` : `*🛒 Feirê — ${monthTitle}*`];
       getOrderedCategories().forEach((cat) => {
         const items = state.items.filter((i) => i.category === cat.id && (!onlyPending || !i.checked));
         if (items.length === 0) return;
@@ -5066,7 +5066,7 @@
     }
     function copyCoupleInviteMessage() {
       if (!state.coupleRoomCode) return;
-      copyTextToClipboard(`Vamos fazer a feira juntos! Abra o app Lista de Feira, toque em "Casal" e entre com o código: *${state.coupleRoomCode}*`);
+      copyTextToClipboard(`Vamos fazer a feira juntos! Abra o app Feirê, toque em "Casal" e entre com o código: *${state.coupleRoomCode}*`);
       showToast('Convite copiado para o WhatsApp!');
     }
 
@@ -5506,8 +5506,8 @@
         document.getElementById('apple-touch-icon')?.setAttribute('href', iconUrl);
 
         const manifest = {
-          name: 'Lista de Feira & Supermercado',
-          short_name: 'Lista de Feira',
+          name: 'Feirê — Feira & Supermercado',
+          short_name: 'Feirê',
           start_url: '.',
           display: 'standalone',
           background_color: '#F7F6F2',
