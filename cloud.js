@@ -79,9 +79,7 @@ function updateGoogleAuthUI(user) {
     if (settingsStatus) settingsStatus.textContent = "Conectado ›";
 
     loggedInView?.classList.remove("hidden");
-    if (photoEl) {
-      photoEl.src = user.photoURL || "assets/icon-192.png";
-    }
+    if (photoEl) photoEl.src = user.photoURL || "assets/icon-192.png";
     if (nameEl) nameEl.textContent = user.displayName || "Usuário Google";
     if (emailEl) emailEl.textContent = user.email || "";
 
@@ -121,9 +119,7 @@ async function loadOrMergeCloudData(user, opening = false) {
         if (Array.isArray(remote.purchaseHistory) && remote.purchaseHistory.length > 0) {
           state.purchaseHistory = remote.purchaseHistory;
         }
-        if (Array.isArray(remote.customCategories)) {
-          state.customCategories = remote.customCategories;
-        }
+        if (Array.isArray(remote.customCategories)) state.customCategories = remote.customCategories;
         if (Array.isArray(remote.categoryOrder) && remote.categoryOrder.length > 0) {
           state.categoryOrder = remote.categoryOrder;
         }
@@ -142,9 +138,12 @@ async function loadOrMergeCloudData(user, opening = false) {
         isApplyingCloudData = false;
       }
     }
-    // A abertura da lista não depende da confirmação de escrita do Firestore.
+
+    // A lista já está aberta; a gravação na nuvem acontece em segundo plano.
     const saving = pushCloudState(user);
     if (!opening) return await saving;
+    saving.catch(() => {});
+    return true;
   } catch (err) {
     isApplyingCloudData = false;
     if (statusEl) statusEl.textContent = "Nuvem indisponível. Confira sua conexão e tente sincronizar novamente.";
@@ -156,19 +155,15 @@ async function pushCloudState(user = currentGoogleUser) {
   if (!user || user.isAnonymous || isApplyingCloudData) return;
   try {
     const ref = getCloudDocRef(user.uid);
-    await setDoc(
-      ref,
-      {
-        activeMonthId: state.activeMonthId,
-        months: state.months,
-        purchaseHistory: state.purchaseHistory,
-        customCategories: state.customCategories,
-        categoryOrder: state.categoryOrder,
-        updatedAt: Date.now(),
-        userEmail: user.email || ""
-      },
-      { merge: true }
-    );
+    await setDoc(ref, {
+      activeMonthId: state.activeMonthId,
+      months: state.months,
+      purchaseHistory: state.purchaseHistory,
+      customCategories: state.customCategories,
+      categoryOrder: state.categoryOrder,
+      updatedAt: Date.now(),
+      userEmail: user.email || ""
+    }, { merge: true });
     const statusEl = document.getElementById("auth-cloud-sync-status");
     if (statusEl) statusEl.textContent = "Sincronizado com sua conta Google";
     return true;
@@ -250,14 +245,23 @@ onAuthStateChanged(auth, async (user) => {
     if (currentGoogleUser) location.reload();
     return;
   }
+
   const button = document.getElementById("google-signin-btn");
-  button.disabled = true;
-  button.lastChild.textContent = "Abrindo sua lista…";
+  if (button) {
+    button.disabled = true;
+    button.lastChild.textContent = "Abrindo sua lista…";
+  }
+
   loadSettings();
   updateGoogleAuthUI(user);
-  await loadOrMergeCloudData(user, true);
+
+  // Não mantenha o usuário preso na tela de entrada esperando o Firestore.
+  // A sessão Google já foi restaurada pelo browserLocalPersistence.
   if (auth.currentUser?.uid === user.uid) {
     while (modalStack.length) closeModal(modalStack.at(-1).id);
     showWorkspace();
   }
+
+  // Recupera os dados da nuvem depois que a interface principal já abriu.
+  await loadOrMergeCloudData(user, true);
 });
