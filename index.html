@@ -2,2614 +2,27 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta id="meta-theme-color" name="theme-color" content="#FFFFFF" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="meta-theme-color" name="theme-color" content="#fffbef" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Feirê" />
   <meta name="application-name" content="Feirê" />
-  <meta name="description" content="Feirê: lista de feira e supermercado com design editorial, uso offline, sincronização em casal e controle de orçamento, 100% offline, sincronização em casal e controle de orçamento." />
-  <link id="pwa-manifest" rel="manifest" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" />
-
-  <title>Feirê</title>
-
-  <style>
-    /* =========================================================================
-       1. DESIGN TOKENS & IDENTIDADE DE FEIRA ORGÂNICA (MODO CLARO & ESCURO)
-       ========================================================================= */
-    :root {
-      --bg-page: #F7F6F2;
-      --bg-card: #FFFFFF;
-      --bg-elevated: #FFFFFF;
-      --bg-aisle: #FFFFFF;
-      --bg-subtle: #F1EFEA;
-      --bg-glass: rgba(255, 255, 255, 0.94);
-      --bg-mint: #EBF5EF;
-      --bg-mint-strong: #D6ECE0;
-      --border-color: #E5E2DA;
-      --border-strong: #1B5E3A;
-      --border-mint: #BCE0CC;
-      --text-primary: #18221C;
-      --text-secondary: #526158;
-      --text-muted: #849289;
-      --accent: #1B5E3A;
-      --accent-secondary: #2D7A50;
-      --accent-hover: #14472B;
-      --accent-text: #1B5E3A;
-      --accent-glow: rgba(27, 94, 58, 0.14);
-      --fresh-grad: linear-gradient(135deg, #1B5E3A 0%, #2B7A4F 100%);
-      --success: #15803D;
-      --success-bg: #ECFDF5;
-      --warning: #B45309;
-      --warning-bg: #FFFBEB;
-      --danger: #DC2626;
-      --danger-bg: #FEF2F2;
-      --shadow-xs: 0 1px 2px rgba(24, 34, 28, 0.04);
-      --shadow-sm: 0 3px 10px rgba(24, 34, 28, 0.05);
-      --shadow-md: 0 8px 24px rgba(24, 34, 28, 0.09);
-      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.18);
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-full: 9999px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --nav-height: 62px;
-    }
-
-    /* =========================================================================
-       2. RESET, UTILITÁRIOS ESSENCIAIS & ESTRUTURA BASE
-       ========================================================================= */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.42;
-      min-height: 100vh;
-      padding-bottom: calc(var(--nav-height) + 128px + env(safe-area-inset-bottom));
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    .icon {
-      display: inline-block;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-
-    /* =========================================================================
-       6. CORREDORES RECOLHÍVEIS & CARTÕES DE PRODUTOS
-       ========================================================================= */
-    .aisles-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .aisle-card {
-      background: var(--bg-aisle);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-xs);
-      overflow: hidden;
-    }
-
-    .aisle-card.dragging {
-      opacity: 0.55;
-      border-color: var(--accent);
-    }
-
-    .aisle-card.drag-over {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-glow);
-    }
-
-    .aisle-header-row {
-      display: flex;
-      align-items: center;
-      background: var(--bg-card);
-    }
-
-    .drag-handle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 48px;
-      color: var(--text-muted);
-      cursor: grab;
-      flex-shrink: 0;
-    }
-
-    .aisle-header {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      min-height: 52px;
-      text-align: left;
-      transition: background-color 0.15s ease;
-    }
-
-    .aisle-header:hover {
-      background: var(--bg-subtle);
-    }
-
-    .aisle-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .aisle-icon-box {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .aisle-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .aisle-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .aisle-counter {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-size: 0.74rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .aisle-counter.completed {
-      background: var(--bg-mint);
-      color: var(--accent-text);
-    }
-
-    .chevron-box {
-      width: 28px;
-      height: 28px;
-      border-radius: var(--radius-full);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-    }
-
-    .chevron-icon {
-      display: inline-flex;
-      transition: transform 0.22s ease;
-    }
-
-    .chevron-icon.collapsed {
-      transform: rotate(-90deg);
-    }
-
-    .aisle-reorder-btns {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding-right: 10px;
-    }
-
-    .reorder-arrow-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .reorder-arrow-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .accordion-content {
-      display: grid;
-      grid-template-rows: 1fr;
-      transition: grid-template-rows 0.24s ease;
-      border-top: 1px solid var(--border-color);
-    }
-
-    .accordion-content.collapsed {
-      grid-template-rows: 0fr;
-      border-top-color: transparent;
-    }
-
-    .accordion-inner {
-      overflow: hidden;
-    }
-
-    .items-stack {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .item-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      min-height: 58px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      transition: background-color 0.18s ease;
-    }
-
-    .item-card:last-child {
-      border-bottom: none;
-    }
-
-    .item-card.checked {
-      background: var(--bg-subtle);
-    }
-
-    .check-touch-area {
-      width: 36px;
-      height: 36px;
-      margin: -4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .check-box-visual {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      border: 2px solid var(--border-strong);
-      background: var(--bg-card);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .item-card.checked .check-box-visual {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    html.dark .item-card.checked .check-box-visual {
-      color: #0B1911;
-    }
-
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .item-card.checked .item-name {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .checked-by-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: var(--radius-full);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .item-qty {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .last-price-tag {
-      display: inline-block;
-      margin-top: 3px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .last-price-tag.cheaper {
-      color: var(--success);
-    }
-
-    .last-price-tag.pricier {
-      color: var(--warning);
-    }
-
-    .picked-qty-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 6px;
-    }
-
-    .picked-qty-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .picked-step-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-weight: 800;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .picked-qty-input {
-      width: 56px;
-      height: 24px;
-      padding: 0 5px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
-    }
-
-    .picked-qty-input:focus {
-      border-color: var(--accent);
-      background: var(--bg-card);
-    }
-
-    .item-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .price-col {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
-
-    .price-input-wrap {
-      display: inline-flex;
-      align-items: center;
-      height: 32px;
-      padding: 0 7px;
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-    }
-
-    .price-prefix {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 3px;
-    }
-
-    .price-input {
-      width: 64px;
-      border: none;
-      background: transparent;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-align: right;
-      outline: none;
-    }
-
-    .item-subtotal-badge {
-      font-size: 0.69rem;
-      font-weight: 800;
-      color: var(--accent-text);
-    }
-
-    .item-action-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .item-action-btn:hover {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-
-    .item-action-btn.delete:hover {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .section-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .empty-state {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 32px 16px;
-      text-align: center;
-    }
-
-    .empty-icon {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 10px;
-      border-radius: var(--radius-full);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .empty-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    html.dark {
-      --bg-page: #0F1411;
-      --bg-card: #161D19;
-      --bg-elevated: #1D2621;
-      --bg-aisle: #161D19;
-      --bg-subtle: #202A24;
-      --bg-glass: rgba(22, 29, 25, 0.94);
-      --bg-mint: #1A2D23;
-      --bg-mint-strong: #233D2F;
-      --border-color: #26322B;
-      --border-strong: #34D399;
-      --border-mint: #2D4D3C;
-      --text-primary: #F0F5F2;
-      --text-secondary: #9EB0A5;
-      --text-muted: #6C7E73;
-      --accent: #34D399;
-      --accent-secondary: #10B981;
-      --accent-hover: #6EE7B7;
-      --accent-text: #34D399;
-      --accent-glow: rgba(52, 211, 153, 0.16);
-      --fresh-grad: linear-gradient(135deg, #10B981 0%, #059669 100%);
-      --success: #4ADE80;
-      --success-bg: rgba(74, 222, 128, 0.12);
-      --warning: #FBBF24;
-      --warning-bg: rgba(251, 191, 36, 0.12);
-      --danger: #F87171;
-      --danger-bg: rgba(248, 113, 113, 0.14);
-      --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.45);
-      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.55);
-      --shadow-lg: 0 22px 46px rgba(0, 0, 0, 0.75);
-    }
-
-    /* =========================================================================
-       3. CABEÇALHO DE FEIRA MODERNO (LIMPO E FUNCIONAL)
-       ========================================================================= */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      color: var(--text-primary);
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 12px;
-    }
-
-    .header-inner {
-      padding-top: calc(11px + env(safe-area-inset-top));
-      padding-bottom: 11px;
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 5px 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      position: relative;
-    }
-
-    html.dark .brand-logo {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    .brand-titles {
-      min-width: 0;
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .app-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.15;
-    }
-
-    .month-selector-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 25px;
-      padding: 2px 10px;
-      border-radius: var(--radius-full);
-      background: var(--bg-mint);
-      border: 1px solid var(--border-mint);
-      color: var(--accent-text);
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: background-color 0.15s ease;
-    }
-
-    .month-selector-btn:hover {
-      background: var(--bg-mint-strong);
-    }
-
-    .sub-status-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 3px;
-      flex-wrap: wrap;
-    }
-
-    .progress-subtitle {
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .conn-dot-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 8px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 0.69rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .conn-dot-wrap.offline {
-      background: var(--warning-bg);
-      color: var(--warning);
-    }
-
-    .conn-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #16A34A;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .couple-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 4px 11px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .couple-pill-btn:hover,
-    .couple-pill-btn.connected {
-      border-color: var(--accent);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-    }
-
-    .google-auth-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.74rem;
-      font-weight: 700;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .google-auth-btn:hover,
-    .google-auth-btn.signed-in {
-      border-color: var(--accent);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-    }
-
-    .google-avatar {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .live-pulse {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #16A34A;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
-    }
-
-    .total-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 4px 12px;
-      border-radius: var(--radius-full);
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      font-size: 0.83rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 3px 10px var(--accent-glow);
-      transition: transform 0.14s ease;
-    }
-
-    html.dark .total-pill {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    .total-pill:hover {
-      transform: translateY(-1px);
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--accent);
-      background: var(--bg-subtle);
-    }
-
-    .modal-header .icon-btn {
-      background: var(--bg-subtle);
-      border-color: var(--border-color);
-      color: var(--text-secondary);
-    }
-
-    .bars-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: var(--radius-full);
-      background: var(--accent);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .budget-inline-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .budget-inline-row .text-accent { color: var(--accent-text); }
-    .budget-inline-row .text-warning { color: var(--warning); }
-    .budget-inline-row .text-danger { color: var(--danger); }
-
-    .budget-inline-bar {
-      flex: 1;
-      height: 5px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-
-    .budget-inline-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: var(--radius-full);
-      background: var(--accent);
-      transition: width 0.3s ease;
-    }
-
-    .budget-inline-fill.warning { background: var(--warning); }
-    .budget-inline-fill.danger { background: var(--danger); }
-
-    /* =========================================================================
-       4. BARRA DE BUSCA, ABAS DE FILTRO & PÍLULAS DE CORREDORES
-       ========================================================================= */
-    .search-filter-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-xs);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .controls-row {
-        flex-direction: row;
-        align-items: center;
-      }
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 13px;
-      color: var(--accent);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 42px;
-      padding: 0 38px 0 40px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.88rem;
-      font-weight: 500;
-      outline: none;
-      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-input:focus {
-      background: var(--bg-card);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .clear-search-btn {
-      position: absolute;
-      right: 8px;
-      width: 24px;
-      height: 24px;
-      border-radius: var(--radius-full);
-      background: var(--border-color);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-subtle);
-      padding: 3px;
-      border-radius: var(--radius-sm);
-      flex-shrink: 0;
-    }
-
-    .filter-tab {
-      min-height: 34px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      text-align: center;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-      transition: all 0.15s ease;
-    }
-
-    .filter-tab.active {
-      background: var(--bg-card);
-      color: var(--accent-text);
-      box-shadow: var(--shadow-xs);
-    }
-
-    .category-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 2px 0;
-      scrollbar-width: none;
-    }
-
-    .category-pills::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-pill {
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .cat-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .cat-pill.active {
-      background: var(--bg-mint);
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    /* =========================================================================
-       5. BARRA DE ATALHOS & CRONÔMETRO
-       ========================================================================= */
-    .quick-market-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 2px 0 8px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
-
-    .quick-market-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .strip-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 5px 12px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-      box-shadow: var(--shadow-xs);
-      transition: all 0.15s ease;
-    }
-
-    .strip-chip.active {
-      background: var(--bg-mint);
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .strip-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .timer-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 5px 12px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.76rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .timer-chip.running {
-      background: var(--bg-mint);
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .timer-chip.paused {
-      background: var(--warning-bg);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: var(--warning);
-    }
-
-    .timer-finish-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 5px 13px;
-      border-radius: var(--radius-full);
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      font-size: 0.75rem;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px var(--accent-glow);
-    }
-
-    html.dark .timer-finish-chip {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    .completion-banner {
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .completion-banner-btn {
-      padding: 8px 14px;
-      border-radius: var(--radius-full);
-      background: #FFFFFF;
-      color: #1B5E3A;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-
-    .empty-desc {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    /* =========================================================================
-       8. BOTÕES FLUTUANTES, BARRA CARRINHO & MENU INFERIOR
-       ========================================================================= */
-    .fab-dock {
-      position: fixed;
-      right: 14px;
-      bottom: calc(var(--nav-height) + 68px + env(safe-area-inset-bottom));
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .fab-voice {
-      height: 44px;
-      padding: 0 15px;
-      border-radius: var(--radius-full);
-      background: var(--bg-card);
-      color: var(--accent-text);
-      border: 1.5px solid var(--accent);
-      font-size: 0.8rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .fab-primary {
-      height: 46px;
-      padding: 0 18px;
-      border-radius: var(--radius-full);
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      font-size: 0.83rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 6px 18px var(--accent-glow);
-    }
-
-    html.dark .fab-primary {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    .shopee-cart-bar {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: calc(var(--nav-height) + 10px + env(safe-area-inset-bottom));
-      max-width: 752px;
-      margin: 0 auto;
-      z-index: 29;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-mint);
-      height: 48px;
-      padding: 0 6px 0 14px;
-      border-radius: var(--radius-full);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow-md);
-      cursor: pointer;
-    }
-
-    .shopee-cart-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.83rem;
-      font-weight: 700;
-    }
-
-    .shopee-cart-badge {
-      padding: 2px 9px;
-      border-radius: var(--radius-full);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-
-    html.dark .shopee-cart-badge {
-      background: var(--bg-mint);
-      color: var(--accent-text);
-    }
-
-    .shopee-cart-cta {
-      padding: 7px 15px;
-      border-radius: var(--radius-full);
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      font-size: 0.77rem;
-      font-weight: 800;
-    }
-
-    html.dark .shopee-cart-cta {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    .section-card-title {
-      font-size: 0.94rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .section-card-sub {
-      font-size: 0.77rem;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    @media (min-width: 600px) {
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .kpi-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .kpi-label {
-      font-size: 0.69rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .kpi-value {
-      font-size: 1.12rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-sub {
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .breakdown-row {
-      margin-bottom: 10px;
-    }
-
-    .breakdown-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .breakdown-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.81rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .breakdown-track {
-      width: 100%;
-      height: 7px;
-      background: var(--bg-subtle);
-      border-radius: var(--radius-full);
-      overflow: hidden;
-    }
-
-    .breakdown-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 0;
-    }
-
-    .history-filter-input {
-      width: 100%;
-      height: 38px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 0.83rem;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .history-filter-input:focus {
-      border-color: var(--accent);
-      background: var(--bg-card);
-    }
-
-    .history-item-card {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      margin-bottom: 8px;
-    }
-
-    .history-item-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .history-item-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .durability-badge {
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1px solid var(--border-mint);
-      color: var(--accent-text);
-      font-size: 0.69rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .history-purchases-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .history-month-pill {
-      padding: 3px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      font-size: 0.71rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .settings-group {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .settings-group-header {
-      font-size: 0.71rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-      padding: 0 2px 6px;
-    }
-
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--border-color);
-      width: 100%;
-      text-align: left;
-    }
-
-    .setting-row:last-child {
-      border-bottom: none;
-    }
-
-    button.setting-row:hover {
-      background: var(--bg-subtle);
-    }
-
-    .setting-row-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .setting-icon-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .setting-icon-badge.warn {
-      background: var(--warning-bg);
-      color: var(--warning);
-    }
-
-    .setting-icon-badge.danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .setting-title {
-      font-size: 0.87rem;
-      font-weight: 700;
-    }
-
-    .setting-desc {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-    }
-
-    .ios-switch {
-      width: 46px;
-      height: 26px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
-      position: relative;
-      flex-shrink: 0;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .ios-switch::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-      transition: transform 0.2s ease;
-    }
-
-    .ios-switch.on {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .ios-switch.on::after {
-      transform: translateX(20px);
-    }
-
-    /* =========================================================================
-       8. MENU INFERIOR (APP TAB BAR)
-       ========================================================================= */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 35;
-      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      background: #FFF9F1;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-color);
-    }
-
-    .bottom-nav-inner {
-      max-width: 780px;
-      height: var(--nav-height);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-    }
-
-    .nav-tab-btn {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: #8B8174;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-
-    .nav-tab-btn.active {
-      color: var(--accent-text);
-    }
-
-    .nav-tab-icon-wrap {
-      width: 46px;
-      height: 32px;
-      border-radius: var(--radius-full);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-tab-btn.active .nav-tab-icon-wrap {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    /* =========================================================================
-       9. MODAIS, BOTÕES DE FORMULÁRIO & TOAST
-       ========================================================================= */
-    .auth-gate {
-      z-index: 9999;
-      align-items: center;
-      background: var(--bg-app, #f5f7f5);
-      padding: 22px;
-    }
-    .auth-gate-card {
-      max-height: none;
-      border-radius: 24px;
-      box-shadow: 0 18px 60px rgba(0,0,0,.12);
-    }
-    .auth-gate .sheet-grabber,
-    .auth-gate #auth-close-btn { display: none; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.52);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    @media (min-width: 560px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 470px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 14px 18px 20px;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .sheet-grabber {
-      width: 36px;
-      height: 4px;
-      border-radius: var(--radius-full);
-      background: var(--border-strong);
-      margin: 0 auto 10px;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-
-    .form-input, .form-select, .form-textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .form-input:focus, .form-select:focus, .form-textarea:focus {
-      background: var(--bg-card);
-      border-color: var(--accent);
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .weight-calc-panel {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1px solid var(--border-mint);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    html.dark .btn-primary {
-      background: var(--fresh-grad);
-      color: #0B1911;
-    }
-
-    html.dark .btn-primary {
-      background: #F4F4F5;
-      color: #111111;
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 0.83rem;
-      font-weight: 700;
-    }
-
-    .btn-mint {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1px solid var(--accent);
-      color: var(--accent-text);
-      font-size: 0.83rem;
-      font-weight: 700;
-    }
-
-    .btn-danger {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--danger);
-      color: #FFFFFF;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .preset-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .preset-chip {
-      padding: 5px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 0.77rem;
-      font-weight: 700;
-    }
-
-    .preset-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .comparator-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 480px) {
-      .comparator-grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    .comp-card {
-      padding: 11px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .comp-card.winner {
-      background: var(--bg-mint);
-      border-color: var(--accent);
-    }
-
-    .comp-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .comp-card-title { font-size: 0.84rem; font-weight: 800; }
-
-    .comp-winner-tag {
-      padding: 2px 7px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.67rem;
-      font-weight: 800;
-    }
-
-    .comp-qty-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
-    .comp-unit-price { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
-    .comp-verdict {
-      padding: 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1px solid var(--border-mint);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-text);
-      text-align: center;
-    }
-    .comp-verdict.neutral {
-      background: var(--bg-subtle);
-      border-color: var(--border-color);
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    @keyframes voicePulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(238, 77, 45, 0.42); }
-      70% { box-shadow: 0 0 0 18px rgba(238, 77, 45, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(238, 77, 45, 0); }
-    }
-    .voice-mic-circle {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 2px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 4px auto;
-    }
-    .voice-mic-circle.listening {
-      background: var(--fresh-grad);
-      color: #FFFFFF;
-      border-color: var(--accent);
-      animation: voicePulseRing 1.5s infinite;
-    }
-    .voice-transcript-box {
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      min-height: 48px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-    .voice-transcript-box.placeholder { color: var(--text-muted); font-style: italic; font-weight: 500; }
-    .voice-parsed-card {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1px solid var(--border-mint);
-      font-size: 0.8rem;
-      color: var(--accent-text);
-    }
-    .voice-continuous-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 0.79rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .month-list-stack { display: flex; flex-direction: column; gap: 7px; max-height: 210px; overflow-y: auto; }
-    .month-item-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border-color);
-    }
-    .month-item-card.active { background: var(--bg-mint); border-color: var(--accent); }
-    .month-item-main { flex: 1; min-width: 0; cursor: pointer; }
-    .month-item-name { font-size: 0.88rem; font-weight: 800; }
-    .month-active-pill {
-      padding: 1px 7px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.65rem;
-      font-weight: 800;
-      margin-left: 6px;
-    }
-    .month-item-meta { font-size: 0.73rem; color: var(--text-secondary); margin-top: 2px; }
-    .month-create-box {
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .month-picker-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
-    .month-template-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      font-size: 0.78rem;
-      cursor: pointer;
-      margin-bottom: 6px;
-    }
-
-    .room-code-display {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-mint);
-      border: 1.5px dashed var(--accent);
-    }
-    .room-code-text { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.08em; color: var(--accent-text); }
-    .install-step-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 11px 13px;
-    }
-    .install-step-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 5px; }
-    .install-step-list { padding-left: 18px; font-size: 0.77rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px; }
-
-    .toast {
-      position: fixed;
-      bottom: calc(var(--nav-height) + 68px + env(safe-area-inset-bottom));
-      left: 14px;
-      right: auto;
-      transform: translateY(14px);
-      z-index: 60;
-      background: #222222;
-      color: #FFFFFF;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: calc(100vw - 28px);
-    }
-
-    html.dark .toast {
-      background: #F5F5F7;
-      color: #141416;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .toast-undo-btn {
-      padding: 4px 9px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.73rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 440px) {
-      .price-input { width: 68px; }
-      .couple-pill-btn span.hide-xs { display: none; }
-    }
-  </style>
+  <meta name="description" content="Organize sua lista de compras por corredor e acompanhe os gastos da feira em tempo real com o Feirê.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/marca.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Feirê — Lista de compras</title>
 </head>
-
-<body>
-  <!-- =========================================================================
-       CABEÇALHO FIXO DO APLICATIVO (LISTA DE FEIRA)
-       ========================================================================= -->
+<body class="welcome">
   <header class="app-header">
-    <div class="container header-inner">
-      <div class="header-top">
-        <div class="brand-group">
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-              <!-- Estrela / Ponto de Luz Espiritual no topo -->
-              <circle cx="16" cy="4.5" r="1.3" fill="currentColor"/>
-              <!-- Antenas delicadas da Borboleta -->
-              <path d="M14.6 10.5C13.8 8.3 12.2 7.2 10.8 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-              <path d="M17.4 10.5C18.2 8.3 19.8 7.2 21.2 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-              <!-- Asas Superiores da Borboleta Mística -->
-              <path d="M15 13.5C12.2 9.2 6.2 8.5 5.2 12.8C4.4 16.2 8.2 18.6 14.5 17.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-              <path d="M17 13.5C19.8 9.2 25.8 8.5 26.8 12.8C27.6 16.2 23.8 18.6 17.5 17.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-              <!-- Asas Inferiores -->
-              <path d="M14.5 18C9.8 18.2 7.2 21.2 8.5 24.2C9.6 26.8 13.5 25.5 15.2 21.8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-              <path d="M17.5 18C22.2 18.2 24.8 21.2 23.5 24.2C22.4 26.8 18.5 25.5 16.8 21.8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-              <!-- Pontos de luz nas asas -->
-              <circle cx="9.6" cy="13.5" r="1.2" fill="currentColor"/>
-              <circle cx="22.4" cy="13.5" r="1.2" fill="currentColor"/>
-              <!-- Corpo central -->
-              <rect x="14.9" y="10.8" width="2.2" height="13.2" rx="1.1" fill="currentColor"/>
-            </svg>
-          </div>
-          <div class="brand-titles">
-            <div class="title-row">
-              <h1 class="app-title">Feirê</h1>
-              <button
-                id="month-selector-btn"
-                type="button"
-                onclick="openMonthsModal()"
-                class="month-selector-btn"
-                title="Alternar ou criar lista para outro mês"
-              >
-                <span id="active-month-label">Dezembro 2026</span>
-                <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
-              </button>
-            </div>
-            <div class="sub-status-row">
-              <span id="progress-text" class="progress-subtitle">0/0 itens (0%)</span>
-              <span id="connection-badge" class="conn-dot-wrap">
-                <span class="conn-dot"></span>
-                <span id="connection-text">Offline pronto</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="header-actions">
-          <button
-            id="couple-mode-btn"
-            type="button"
-            onclick="openCoupleModal()"
-            class="couple-pill-btn"
-            title="Sincronizar lista em tempo real para compras em casal"
-          >
-            <span id="couple-live-dot" class="live-pulse hidden"></span>
-            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            <span id="couple-btn-label" class="hide-xs">Casal</span>
-          </button>
-
-          <button
-            id="google-auth-header-btn"
-            type="button"
-            onclick="openAuthModal()"
-            class="google-auth-btn"
-            title="Entrar com Google para salvar na nuvem"
-          >
-            <img id="google-header-avatar" class="google-avatar hidden" alt="Foto do perfil" />
-            <svg id="google-header-icon" class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-            <span id="google-header-label" class="hide-xs">Entrar</span>
-          </button>
-
-          <button type="button" class="total-pill" onclick="openBudgetModal()" title="Ajustar teto de gastos">
-            <span id="total-price-display" class="total-value">R$ 0,00</span>
-          </button>
-
-          <button
-            id="theme-toggle-btn"
-            type="button"
-            class="icon-btn"
-            onclick="toggleTheme()"
-            aria-label="Alternar tema"
-            title="Alternar tema claro ou escuro"
-          >
-            <svg id="icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-            </svg>
-            <svg id="icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Barras de Progresso e Orçamento -->
-      <div class="bars-stack">
-        <div class="progress-track">
-          <div id="progress-bar" class="progress-fill"></div>
-        </div>
-
-        <div id="header-budget-strip" class="budget-inline-row hidden" onclick="openBudgetModal()" style="cursor: pointer;">
-          <span id="header-budget-left">Teto: R$ 1.200,00</span>
-          <div class="budget-inline-bar">
-            <div id="header-budget-fill" class="budget-inline-fill"></div>
-          </div>
-          <span id="header-budget-right" class="text-accent">Restam R$ 1.200,00</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
-
-  <!-- =========================================================================
-       ABA 1: LISTA DE COMPRAS (VISÃO PRINCIPAL)
-       ========================================================================= -->
-  <main id="view-list" class="container view-section">
-    <!-- Busca, Filtros e Pílulas -->
-    <div class="search-filter-card">
-      <div class="controls-row">
-        <div class="search-box">
-          <svg class="icon search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input
-            id="search-input"
-            type="text"
-            class="search-input"
-            placeholder="Buscar produtos na lista..."
-            autocomplete="off"
-          />
-          <button id="clear-search-btn" type="button" class="clear-search-btn hidden" aria-label="Limpar busca">
-            <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="filter-tabs" role="tablist">
-          <button type="button" data-filter="all" class="filter-tab active">
-            Todos (<span id="count-all">59</span>)
-          </button>
-          <button type="button" data-filter="pending" class="filter-tab">
-            Faltam (<span id="count-pending">59</span>)
-          </button>
-          <button type="button" data-filter="checked" class="filter-tab">
-            Carrinho (<span id="count-checked">0</span>)
-          </button>
-        </div>
-      </div>
-
-      <div id="category-pills" class="category-pills"></div>
-    </div>
-
-    <!-- Atalhos Rápidos -->
-    <div class="quick-market-strip" aria-label="Atalhos rápidos">
-      <button id="shopping-timer-btn" type="button" class="timer-chip" onclick="toggleShoppingTimer()" title="Iniciar ou pausar o cronômetro da compra">
-        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg>
-        <span id="shopping-timer-display">00:00</span>
-      </button>
-
-      <button id="finish-shopping-btn" type="button" class="timer-finish-chip" onclick="finishShoppingSession()">
-        <span>Finalizar Feira</span>
-      </button>
-
-      <button id="wakelock-btn" type="button" class="strip-chip" onclick="toggleWakeLock()">
-        <span class="strip-dot"></span>
-        <span id="wakelock-btn-text">Tela acesa</span>
-      </button>
-
-      <button id="focus-aisle-btn" type="button" class="strip-chip" onclick="toggleAisleFocusMode()">
-        <span>Foco no corredor</span>
-      </button>
-
-      <button id="toggle-all-aisles-btn" type="button" class="strip-chip" onclick="toggleAllAisles()">
-        <span id="toggle-all-aisles-text">Recolher todos</span>
-      </button>
-
-      <button id="reorder-aisles-btn" type="button" class="strip-chip" onclick="toggleAisleReorderMode()">
-        <span id="reorder-aisles-text">Ordenar corredores</span>
-      </button>
-
-      <button id="reset-aisle-order-btn" type="button" class="strip-chip hidden" onclick="resetAisleOrder()">
-        <span>Ordem padrão</span>
-      </button>
-    </div>
-
-    <!-- Banner de Celebração quando 100% dos itens estão no carrinho -->
-    <div id="completion-banner" class="completion-banner hidden">
-      <div>
-        <div style="font-size: 0.95rem; font-weight: 800;">🎉 Feira 100% concluída!</div>
-        <div style="font-size: 0.77rem; opacity: 0.94;">Todos os itens da lista já estão no carrinho.</div>
-      </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button type="button" class="completion-banner-btn" onclick="finishShoppingSession()">
-          Registrar no Histórico
-        </button>
-        <button type="button" class="completion-banner-btn" onclick="copyClosedPurchaseSummary()">
-          Enviar WhatsApp
-        </button>
-      </div>
-    </div>
-
-    <!-- Corredores Recolhíveis -->
-    <div id="list-container" class="aisles-list"></div>
-
-    <!-- Estado Vazio -->
-    <div id="empty-state" class="empty-state hidden">
-      <div class="empty-icon">
-        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
-        </svg>
-      </div>
-      <h3 id="empty-state-title" class="empty-title">Nenhum item encontrado</h3>
-      <p id="empty-state-desc" class="empty-desc">Tente limpar a busca ou mudar o filtro selecionado.</p>
-      <button type="button" class="btn-primary" onclick="resetFilters()">Mostrar todos os itens</button>
-    </div>
-  </main>
-
-  <!-- =========================================================================
-       ABA 2: RESUMO & HISTÓRICO DE GASTOS
-       ========================================================================= -->
-  <section id="view-summary" class="container view-section hidden">
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-label">Total da Feira</div>
-        <div id="kpi-total-spent" class="kpi-value text-accent">R$ 0,00</div>
-        <div id="kpi-priced-count" class="kpi-sub">0 itens com valor</div>
-      </div>
-      <div class="kpi-box" onclick="openBudgetModal()" style="cursor: pointer;">
-        <div class="kpi-label">Saldo do Teto</div>
-        <div id="kpi-budget-remaining" class="kpi-value">Sem teto</div>
-        <div id="kpi-budget-limit" class="kpi-sub">Toque para definir</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Progresso</div>
-        <div id="kpi-items-progress" class="kpi-value">0 / 59</div>
-        <div id="kpi-items-pct" class="kpi-sub">0% no carrinho</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Média / Item</div>
-        <div id="kpi-avg-price" class="kpi-value">R$ 0,00</div>
-        <div class="kpi-sub">Entre itens precificados</div>
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-card-title">
-        <span>Gastos por Corredor</span>
-        <span id="breakdown-total-badge" class="text-accent" style="font-size: 0.84rem;">R$ 0,00</span>
-      </div>
-      <div class="section-card-sub">Distribuição proporcional dos produtos com preço informado</div>
-      <div id="aisle-breakdown-list"></div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-card-title">
-        <span>Comparativo Mensal</span>
-        <button type="button" class="btn-mint" style="min-height: 30px; padding: 4px 10px; font-size: 0.74rem;" onclick="openMonthsModal()">Gerenciar Meses</button>
-      </div>
-      <div class="section-card-sub">Histórico de gastos e tempo de compra por mês</div>
-      <div id="months-comparison-list"></div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-card-title"><span>Histórico de Produtos &amp; Durabilidade</span></div>
-      <div class="section-card-sub">Acompanhe valores pagos e intervalo médio de reposição</div>
-      <input
-        id="history-search-input"
-        type="text"
-        class="history-filter-input"
-        placeholder="Filtrar histórico por produto (ex: Café, Frango...)"
-        oninput="renderProductHistorySection(this.value)"
-      />
-      <div id="product-history-list"></div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       ABA 3: FERRAMENTAS RÁPIDAS
-       ========================================================================= -->
-  <section id="view-tools" class="container view-section hidden">
-    <div class="settings-group-header">Economia &amp; Agilidade</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="openComparatorModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Qual compensa mais?</div>
-            <div class="setting-desc">Compare duas embalagens (g, kg, ml, L) na prateleira</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Abrir ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="openBudgetModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Teto de Gastos da Feira</div>
-            <div class="setting-desc">Defina o orçamento máximo para acompanhar o saldo</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Definir ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="openVoiceModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Ditar Itens por Voz</div>
-            <div class="setting-desc">Adicione produtos falando enquanto confere a despensa</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Falar ›</span>
-      </button>
-    </div>
-
-    <div class="settings-group-header">WhatsApp &amp; Compartilhamento</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="openImportModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Importar Lista do WhatsApp</div>
-            <div class="setting-desc">Cole mensagens e separe itens automaticamente por corredor</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Colar ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="copyListToWhatsApp(true)">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge warn">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Copiar Apenas o que Faltou</div>
-            <div class="setting-desc">Gera lista limpa só com os itens pendentes</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Copiar ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="copyClosedPurchaseSummary()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Copiar Resumo Fechado da Compra</div>
-            <div class="setting-desc">Total gasto por corredor, duração e contagem de itens</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Copiar ›</span>
-      </button>
-    </div>
-
-    <div class="settings-group-header">App Offline &amp; Backup</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="handleInstallClick()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Instalar na Tela Inicial</div>
-            <div class="setting-desc">Veja como adicionar o ícone no Android ou iPhone</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Ver ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="exportCompletedListPdf()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Baixar lista concluída em PDF</div>
-            <div class="setting-desc">Gere um comprovante dos produtos comprados e do total</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">PDF ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="exportBackupJson()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Exportar Backup (.json)</div>
-            <div class="setting-desc">Salve todos os meses e históricos em arquivo</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Salvar ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="triggerImportJson()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Restaurar Backup (.json)</div>
-            <div class="setting-desc">Recupere listas salvas anteriormente</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Abrir ›</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       ABA 4: AJUSTES & PREFERÊNCIAS
-       ========================================================================= -->
-  <section id="view-settings" class="container view-section hidden">
-    <div class="settings-group-header">Conta Google &amp; Nuvem</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="openAuthModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-          </div>
-          <div>
-            <div id="settings-google-title" class="setting-title">Entrar com Google</div>
-            <div id="settings-google-desc" class="setting-desc">Salve suas listas mensais e históricos na nuvem automaticamente.</div>
-          </div>
-        </div>
-        <span id="settings-google-status" class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Conectar ›</span>
-      </button>
-    </div>
-
-    <div class="settings-group-header">Experiência de Compra</div>
-    <div class="settings-group">
-      <div class="setting-row">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Mover marcados para o fim</div>
-            <div class="setting-desc">Mantém os itens pendentes sempre no topo do corredor</div>
-          </div>
-        </div>
-        <button id="switch-auto-sort" type="button" role="switch" aria-checked="true" class="ios-switch on" onclick="toggleSortCheckedSetting()"></button>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Modo foco no corredor</div>
-            <div class="setting-desc">Recolhe automaticamente os outros corredores ao abrir um</div>
-          </div>
-        </div>
-        <button id="switch-focus-mode" type="button" role="switch" aria-checked="false" class="ios-switch" onclick="toggleAisleFocusMode()"></button>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Tema Escuro</div>
-            <div class="setting-desc">Reduz o brilho da tela em ambientes fechados</div>
-          </div>
-        </div>
-        <button id="switch-dark-mode" type="button" role="switch" aria-checked="false" class="ios-switch" onclick="toggleTheme()"></button>
-      </div>
-    </div>
-
-    <div class="settings-group-header">Sincronização &amp; Meses</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="openCoupleModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Compra em Casal</div>
-            <div id="settings-couple-desc" class="setting-desc">Conecte dois celulares para riscar itens simultaneamente.</div>
-          </div>
-        </div>
-        <span id="settings-couple-status" class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Configurar</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="openMonthsModal()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Listas por Mês</div>
-            <div id="settings-month-desc" class="setting-desc">Mês atual: Dezembro 2026</div>
-          </div>
-        </div>
-        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Alternar ›</span>
-      </button>
-    </div>
-
-    <div class="settings-group-header">Manutenção da Lista</div>
-    <div class="settings-group">
-      <button type="button" class="setting-row" onclick="uncheckAllItems()">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge warn">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Desmarcar Todos os Itens</div>
-            <div class="setting-desc">Zera o carrinho e o cronômetro mantendo os produtos</div>
-          </div>
-        </div>
-        <span class="text-warning" style="font-size: 0.78rem; font-weight: 800;">Zerar ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="requestConfirmation('clearChecked')">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge danger">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Excluir Itens Marcados</div>
-            <div class="setting-desc">Remove definitivamente os itens já colocados no carrinho</div>
-          </div>
-        </div>
-        <span class="text-danger" style="font-size: 0.78rem; font-weight: 800;">Limpar ›</span>
-      </button>
-
-      <button type="button" class="setting-row" onclick="requestConfirmation('restoreDefault')">
-        <div class="setting-row-left">
-          <div class="setting-icon-badge danger">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          </div>
-          <div>
-            <div class="setting-title">Limpar lista e começar do zero</div>
-            <div class="setting-desc">Remove todos os itens deste mês para você montar sua lista do zero</div>
-          </div>
-        </div>
-        <span class="text-danger" style="font-size: 0.78rem; font-weight: 800;">Restaurar ›</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       BOTÕES FLUTUANTES (VOZ + NOVO ITEM) & BARRA DE CARRINHO SHOPEE
-       ========================================================================= -->
-  <div id="list-fab-dock" class="fab-dock">
-    <button type="button" class="fab-voice" onclick="openVoiceModal()" aria-label="Adicionar item por voz">
-      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
-      </svg>
-      <span>Voz</span>
-    </button>
-
-    <button type="button" class="fab-primary" onclick="openItemModal()" aria-label="Adicionar novo item">
-      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h14"/><path d="M12 5v14"/>
-      </svg>
-      <span>Novo Item</span>
-    </button>
-  </div>
-
-  <div id="ifood-bag-bar" class="shopee-cart-bar" onclick="switchTab('summary')" role="button" tabindex="0">
-    <div class="shopee-cart-left">
-      <span id="ifood-bag-count" class="shopee-cart-badge">0</span>
-      <span>Sacola: <strong id="ifood-bag-total">R$ 0,00</strong></span>
-    </div>
-    <span class="shopee-cart-cta">Ver Sacola</span>
-  </div>
-
-  <!-- =========================================================================
-       BARRA DE NAVEGAÇÃO INFERIOR
-       ========================================================================= -->
-  <nav class="bottom-nav" aria-label="Navegação principal do aplicativo">
+    <div class="header-inner">
+      <span class="logo"><img src="assets/marca.svg" alt="" width="40" height="40">Feirê</span>
+      <nav class="bottom-nav" aria-label="Navegação principal do aplicativo">
     <div class="bottom-nav-inner">
-      <button type="button" class="nav-tab-btn active" data-tab="list" onclick="switchTab('list')">
+      <button type="button" class="nav-tab-btn active" data-tab="list" aria-current="page" onclick="switchTab('list')">
         <span class="nav-tab-icon-wrap">
           <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
@@ -2646,16 +59,596 @@
       </button>
     </div>
   </nav>
+      <div class="header-actions">
+        <button class="intro-only help-btn" aria-label="Como funciona" onclick="openModal('help-modal')"><span>Como funciona</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1-1.5 2M12 16v.1"/></svg></button>
+        <button class="intro-only install-btn" onclick="handleInstallClick()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Instalar app</button>
+        <button
+            id="theme-toggle-btn"
+            type="button"
+            class="icon-btn"
+            onclick="toggleTheme()"
+            aria-label="Alternar tema"
+            title="Alternar tema claro ou escuro"
+          >
+            <svg id="icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg id="icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </button>
+        <a class="demo-only exit-demo" href="./" title="Sair da demonstração">Sair da demo <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <button
+            id="couple-mode-btn"
+            type="button"
+            onclick="openCoupleModal()"
+            class="couple-pill-btn"
+            title="Compra em casal"
+          >
+            <span id="couple-live-dot" class="live-pulse hidden"></span>
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span id="couple-btn-label" class="hide-xs">Casal</span>
+          </button>
+        <button
+            id="google-auth-header-btn"
+            type="button"
+            onclick="openAuthModal()"
+            class="google-auth-btn"
+            title="Minha conta"
+          >
+            <img id="google-header-avatar" class="google-avatar hidden" alt="Foto do perfil" />
+            <svg id="google-header-icon" class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span id="google-header-label" class="hide-xs">Entrar</span>
+          </button>
+      </div>
+    </div>
+  </header>
+  <main id="welcome">
+    <div class="hero">
+      <div class="intro">
+        <h1>Sua feira,<br>mais <span>leve.<svg viewBox="0 0 200 20" aria-hidden="true"><path fill="currentColor" d="M2 15Q88 -10 195 9Q204 11 194 14Q92 6 6 20Q-2 20 2 15"/></svg></span></h1>
+        <p>Organize sua lista de compras por corredor e acompanhe os gastos em tempo real.</p>
+        <div class="welcome-actions">
+          <button id="google-signin-btn" onclick="signInWithGoogleAccount()"><span><svg class="icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg></span>Continuar com Google</button>
+          <a class="demo-link" href="?demo">Explorar demonstração <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <img class="mascot" src="assets/laranja.webp" width="1254" height="1254" fetchpriority="high" alt="Laranja sorridente carregando uma sacola de feira">
+    </div>
+    <div class="gingham"></div>
+  </main>
 
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="help-title">Como funciona</h2>
+        <button class="icon-btn" aria-label="Fechar" onclick="closeModal('help-modal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <ol class="steps">
+        <li><strong>Monte a lista do mês</strong>Digite os produtos, use a voz ou cole uma lista do WhatsApp.</li>
+        <li><strong>Faça a feira por corredor</strong>Marque o que já pegou e informe os preços para acompanhar o orçamento.</li>
+        <li><strong>Confira o resumo</strong>Finalize a feira para registrar a compra no histórico. Em Ferramentas, você pode gerar um PDF.</li>
+      </ol>
+      <a class="demo-link" href="?demo">Explorar demonstração <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div id="workspace" hidden>
+    <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden">
+    <div class="page-heading">
+      <div>
+        <button id="month-selector-btn" onclick="openMonthsModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 3v4m8-4v4M3 10h18"/></svg><span id="active-month-label"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <h1 id="page-title">Lista de compras</h1>
+      </div>
+        <div id="list-fab-dock" class="fab-dock">
+    <button type="button" class="fab-voice" onclick="openVoiceModal()" aria-label="Adicionar item por voz">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+      </svg>
+      <span>Voz</span>
+    </button>
+
+    <button type="button" class="fab-primary" onclick="openItemModal()" aria-label="Adicionar novo item">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </svg>
+      <span>Novo item</span>
+    </button>
+  </div>
+    </div>
+    <p class="demo-only demo-note">Demonstração · Alterações temporárias</p>
+    <main id="view-list">
+      <aside class="receipt">
+        <div class="totals">
+          <button class="summary-link" onclick="switchTab('summary')">Total da lista <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          <strong id="total-price-display">R$ 0,00</strong>
+          <button class="budget-btn" onclick="openBudgetModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15-1 5 5-1L21 7l-4-4zM14 6l4 4"/></svg><span id="budget-label">Definir orçamento</span></button>
+          <button id="header-budget-strip" class="budget-inline-row hidden" onclick="openBudgetModal()">
+          <span id="header-budget-left">Teto: R$ 1.200,00</span>
+          <span class="budget-inline-bar">
+            <span id="header-budget-fill" class="budget-inline-fill"></span>
+          </span>
+          <span id="header-budget-right" class="text-accent">Restam R$ 1.200,00</span>
+        </button>
+        </div>
+        <div class="cart">
+          <div id="progress-text"></div>
+          <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
+        </div>
+        <div class="checkout">
+          <button id="shopping-timer-btn" type="button" class="timer-chip" onclick="toggleShoppingTimer()" title="Iniciar ou pausar o cronômetro da compra">
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg>
+        <span id="shopping-timer-display">00:00</span>
+      </button>
+          <button id="finish-shopping-btn" type="button" class="timer-finish-chip" onclick="finishShoppingSession()">
+        <span>Finalizar feira</span>
+      </button>
+        </div>
+      </aside>
+      <div class="groceries">
+    <!-- Busca e filtros -->
+    <div class="search-filter-card">
+      <div class="controls-row">
+        <div class="search-box">
+          <svg class="icon search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            class="search-input"
+            aria-label="Buscar produtos" placeholder="Buscar produtos"
+            autocomplete="off"
+          />
+          <button id="clear-search-btn" type="button" class="clear-search-btn hidden" aria-label="Limpar busca">
+            <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-tabs" role="group" aria-label="Filtrar lista">
+          <button type="button" data-filter="all" class="filter-tab active">
+            Todos (<span id="count-all">0</span>)
+          </button>
+          <button type="button" data-filter="pending" class="filter-tab">
+            Faltam (<span id="count-pending">0</span>)
+          </button>
+          <button type="button" data-filter="checked" class="filter-tab">
+            Carrinho (<span id="count-checked">0</span>)
+          </button>
+        </div>
+      </div>
+
+      </div>
+    <div class="list-options">
+    <select id="aisle-filter" aria-label="Filtrar por corredor"></select>
+    <details class="aisle-options">
+      <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg>Opções da lista <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="quick-market-strip">
+        <button id="wakelock-btn" type="button" class="strip-chip" onclick="toggleWakeLock()">
+        <span class="strip-dot"></span>
+        <span id="wakelock-btn-text">Tela acesa</span>
+      </button>
+      <button id="focus-aisle-btn" type="button" class="strip-chip" onclick="toggleAisleFocusMode()">
+        <span>Foco no corredor</span>
+      </button>
+      <button id="toggle-all-aisles-btn" type="button" class="strip-chip" onclick="toggleAllAisles()">
+        <span id="toggle-all-aisles-text">Recolher todos</span>
+      </button>
+      <button id="reorder-aisles-btn" type="button" class="strip-chip" onclick="toggleAisleReorderMode()">
+        <span id="reorder-aisles-text">Ordenar corredores</span>
+      </button>
+      <button id="reset-aisle-order-btn" type="button" class="strip-chip hidden" onclick="resetAisleOrder()">
+        <span>Ordem padrão</span>
+      </button>
+      </div>
+    </details>
+    </div>
+    <!-- Banner de Celebração quando 100% dos itens estão no carrinho -->
+    <div id="completion-banner" class="completion-banner hidden">
+      <div>
+        <div style="font-size: 0.95rem; font-weight: 800;">🎉 Feira 100% concluída!</div>
+        <div style="font-size: 0.77rem; opacity: 0.94;">Todos os itens da lista já estão no carrinho.</div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="completion-banner-btn" onclick="finishShoppingSession()">
+          Registrar no histórico
+        </button>
+        <button type="button" class="completion-banner-btn" onclick="copyClosedPurchaseSummary()">
+          Copiar para WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- Corredores Recolhíveis -->
+    <div id="list-container" class="aisles-list"></div>
+
+    <!-- Estado Vazio -->
+    <div id="empty-state" class="empty-state hidden">
+      <div id="first-list" class="hidden">
+        <img width="116" height="116" src="assets/laranja.webp" alt="">
+        <h2>O que vamos comprar?</h2>
+        <p>Comece com um produto ou cole uma lista do WhatsApp.</p>
+        <button class="btn-primary" onclick="openItemModal()">+ Adicionar item</button>
+        <button class="btn-secondary" onclick="openImportModal()">Importar lista</button>
+      </div>
+      <div id="no-results">
+      <div class="empty-icon">
+        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h3 id="empty-state-title" class="empty-title">Nenhum item encontrado</h3>
+      <p id="empty-state-desc" class="empty-desc">Tente limpar a busca ou mudar o filtro selecionado.</p>
+      <button type="button" class="btn-primary" onclick="resetFilters()">Mostrar todos os itens</button>
+      </div>
+    </div>
+      </div>
+    </main>
+  <!-- =========================================================================
+       ABA 2: RESUMO & HISTÓRICO DE GASTOS
+       ========================================================================= -->
+  <section id="view-summary" class="container view-section hidden">
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Total da lista</div>
+        <div id="kpi-total-spent" class="kpi-value text-accent">R$ 0,00</div>
+        <div id="kpi-priced-count" class="kpi-sub">0 itens com valor</div>
+      </div>
+      <button class="kpi-box" onclick="openBudgetModal()">
+        <div class="kpi-label">Saldo disponível</div>
+        <div id="kpi-budget-remaining" class="kpi-value">Sem teto</div>
+        <div id="kpi-budget-limit" class="kpi-sub">Toque para definir</div>
+      </button>
+      <div class="kpi-box">
+        <div class="kpi-label">Progresso</div>
+        <div id="kpi-items-progress" class="kpi-value">0 / 0</div>
+        <div id="kpi-items-pct" class="kpi-sub">0% no carrinho</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Média por item</div>
+        <div id="kpi-avg-price" class="kpi-value">R$ 0,00</div>
+        <div class="kpi-sub">Entre itens precificados</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-title">
+        <span>Gastos por corredor</span>
+        <span id="breakdown-total-badge" class="text-accent" style="font-size: 0.84rem;">R$ 0,00</span>
+      </div>
+      <div class="section-card-sub">Distribuição proporcional dos produtos com preço informado</div>
+      <div id="aisle-breakdown-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-title">
+        <span>Comparativo mensal</span>
+        <button type="button" class="btn-mint" style="min-height: 30px; padding: 4px 10px; font-size: 0.74rem;" onclick="openMonthsModal()">Gerenciar meses</button>
+      </div>
+      <div class="section-card-sub">Histórico de gastos e tempo de compra por mês</div>
+      <div id="months-comparison-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-title"><span>Histórico de produtos</span></div>
+      <div class="section-card-sub">Acompanhe valores pagos e intervalo médio de reposição</div>
+      <input
+        id="history-search-input"
+        type="text"
+        class="history-filter-input"
+        placeholder="Filtrar histórico por produto (ex: Café, Frango...)"
+        oninput="renderProductHistorySection(this.value)"
+      />
+      <div id="product-history-list"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ABA 3: FERRAMENTAS RÁPIDAS
+       ========================================================================= -->
+  <section id="view-tools" class="container view-section hidden">
+    <div class="settings-group-header">Durante a compra</div>
+    <div class="settings-group">
+      <button type="button" class="setting-row" onclick="openComparatorModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Qual compensa mais?</div>
+            <div class="setting-desc">Compare duas embalagens (g, kg, ml, L) na prateleira</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Abrir ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="openBudgetModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Orçamento da feira</div>
+            <div class="setting-desc">Defina o orçamento máximo para acompanhar o saldo</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Definir ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="openVoiceModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Ditar itens por voz</div>
+            <div class="setting-desc">Adicione produtos falando enquanto confere a despensa</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Falar ›</span>
+      </button>
+    </div>
+
+    <div class="settings-group-header">WhatsApp e compartilhamento</div>
+    <div class="settings-group">
+      <button type="button" class="setting-row" onclick="openImportModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Importar lista do WhatsApp</div>
+            <div class="setting-desc">Cole mensagens e separe itens automaticamente por corredor</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Colar ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="copyListToWhatsApp(true)">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge warn">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Copiar itens pendentes</div>
+            <div class="setting-desc">Gera lista limpa só com os itens pendentes</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Copiar ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="copyClosedPurchaseSummary()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Copiar resumo da compra</div>
+            <div class="setting-desc">Total gasto por corredor, duração e contagem de itens</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Copiar ›</span>
+      </button>
+    </div>
+
+    <div class="settings-group-header">Aplicativo e backup</div>
+    <div class="settings-group">
+      <button type="button" class="setting-row" onclick="handleInstallClick()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Instalar na tela inicial</div>
+            <div class="setting-desc">Veja como adicionar o ícone no Android ou iPhone</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Ver ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="exportCompletedListPdf()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Baixar lista concluída em PDF</div>
+            <div class="setting-desc">Gere um comprovante dos produtos comprados e do total</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">PDF ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="exportBackupJson()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Exportar backup (.json)</div>
+            <div class="setting-desc">Salve todos os meses e históricos em arquivo</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Salvar ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="triggerImportJson()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Restaurar backup (.json)</div>
+            <div class="setting-desc">Recupere listas salvas anteriormente</div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Abrir ›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ABA 4: AJUSTES & PREFERÊNCIAS
+       ========================================================================= -->
+  <section id="view-settings" class="container view-section hidden">
+    <div id="account-section" class="settings-group-header">Conta Google</div>
+    <div id="account-settings" class="settings-group">
+      <button type="button" class="setting-row" onclick="openAuthModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+          </div>
+          <div>
+            <div id="settings-google-title" class="setting-title">Entrar com Google</div>
+            <div id="settings-google-desc" class="setting-desc">Salve suas listas mensais e históricos na nuvem automaticamente.</div>
+          </div>
+        </div>
+        <span id="settings-google-status" class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Conectar ›</span>
+      </button>
+    </div>
+
+    <div class="settings-group-header">Experiência de compra</div>
+    <div class="settings-group">
+      <div class="setting-row">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Mover marcados para o fim</div>
+            <div class="setting-desc">Mantém os itens pendentes sempre no topo do corredor</div>
+          </div>
+        </div>
+        <button aria-label="Mover marcados para o fim" id="switch-auto-sort" type="button" role="switch" aria-checked="true" class="ios-switch on" onclick="toggleSortCheckedSetting()"></button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Modo foco no corredor</div>
+            <div class="setting-desc">Recolhe automaticamente os outros corredores ao abrir um</div>
+          </div>
+        </div>
+        <button aria-label="Foco no corredor" id="switch-focus-mode" type="button" role="switch" aria-checked="false" class="ios-switch" onclick="toggleAisleFocusMode()"></button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Tema escuro</div>
+            <div class="setting-desc">Reduz o brilho da tela em ambientes fechados</div>
+          </div>
+        </div>
+        <button aria-label="Tema escuro" id="switch-dark-mode" type="button" role="switch" aria-checked="false" class="ios-switch" onclick="toggleTheme()"></button>
+      </div>
+    </div>
+
+    <div class="settings-group-header">Listas mensais</div>
+    <div class="settings-group">
+      <button id="couple-settings" type="button" class="setting-row" onclick="openCoupleModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Compra em casal</div>
+            <div id="settings-couple-desc" class="setting-desc">Identifique quem marcou os itens neste aparelho.</div>
+          </div>
+        </div>
+        <span id="settings-couple-status" class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Configurar</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="openMonthsModal()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Listas por mês</div>
+            <div id="settings-month-desc" class="setting-desc"></div>
+          </div>
+        </div>
+        <span class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Alternar ›</span>
+      </button>
+    </div>
+
+    <div class="settings-group-header">Organizar lista</div>
+    <div class="settings-group">
+      <button type="button" class="setting-row" onclick="uncheckAllItems()">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge warn">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Desmarcar todos os itens</div>
+            <div class="setting-desc">Zera o carrinho e o cronômetro mantendo os produtos</div>
+          </div>
+        </div>
+        <span class="text-warning" style="font-size: 0.78rem; font-weight: 800;">Zerar ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="requestConfirmation('clearChecked')">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge danger">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Excluir itens marcados</div>
+            <div class="setting-desc">Remove definitivamente os itens já colocados no carrinho</div>
+          </div>
+        </div>
+        <span class="text-danger" style="font-size: 0.78rem; font-weight: 800;">Limpar ›</span>
+      </button>
+
+      <button type="button" class="setting-row" onclick="requestConfirmation('restoreDefault')">
+        <div class="setting-row-left">
+          <div class="setting-icon-badge danger">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </div>
+          <div>
+            <div class="setting-title">Limpar lista</div>
+            <div class="setting-desc">Remove todos os itens deste mês para você montar sua lista do zero</div>
+          </div>
+        </div>
+        <span class="text-danger" style="font-size: 0.78rem; font-weight: 800;">Limpar ›</span>
+      </button>
+    </div>
+  </section>
+  </div>
   <!-- =========================================================================
        MODAIS (BOTTOM SHEETS NATIVOS)
        ========================================================================= -->
-  <!-- 1. Adicionar / Editar Item -->
+  <!-- 1. Adicionar / Editar item -->
   <div id="item-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
     <div class="modal-card">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="item-modal-title" class="modal-title">Novo Item</h2>
+        <h2 id="item-modal-title" class="modal-title">Novo item</h2>
         <button type="button" class="icon-btn" onclick="closeItemModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -2672,11 +665,11 @@
         <div class="form-grid-2">
           <div>
             <label for="item-qty" class="form-label">Quantidade planejada</label>
-            <input id="item-qty" type="text" class="form-input" placeholder="Ex: 2 kg ou 3 pacotes" />
+            <input id="item-qty" type="text" class="form-input" placeholder="Ex. 2 kg" />
           </div>
           <div>
             <label for="item-picked-qty" class="form-label">Quantidade que pegou</label>
-            <input id="item-picked-qty" type="text" class="form-input" placeholder="Ex: 2,2 kg ou 3" />
+            <input id="item-picked-qty" type="text" class="form-input" placeholder="Ex. 2,2 kg" />
           </div>
         </div>
 
@@ -2685,16 +678,16 @@
           <input id="item-price" type="number" step="0.01" min="0" inputmode="decimal" class="form-input" placeholder="0,00" />
         </div>
 
-        <div class="weight-calc-panel">
+        <details class="weight-calc-panel"><summary>Calcular por peso ou unidade</summary>
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-            <span class="form-label" style="margin-bottom: 0;">Calculadora (Peso ou Unidades × Preço)</span>
+            <span class="form-label" style="margin-bottom: 0;">Peso ou quantidade × preço</span>
             <span id="weight-calc-preview" class="text-accent" style="font-size: 0.8rem; font-weight: 800;"></span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <input id="calc-weight-qty" type="number" step="0.001" min="0" inputmode="decimal" class="form-input" placeholder="Peso (kg) ou Qtd" oninput="calculateItemWeightPrice()" />
             <input id="calc-unit-price" type="number" step="0.01" min="0" inputmode="decimal" class="form-input" placeholder="Preço/kg ou unid." oninput="calculateItemWeightPrice()" />
           </div>
-        </div>
+        </details>
 
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
@@ -2738,7 +731,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="closeImportModal()">Cancelar</button>
-          <button type="button" class="btn-primary" onclick="processWhatsAppImport()">Confirmar e Importar</button>
+          <button type="button" class="btn-primary" onclick="processWhatsAppImport()">Importar</button>
         </div>
       </div>
     </div>
@@ -2749,22 +742,19 @@
     <div class="modal-card">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="install-modal-title" class="modal-title">Atalho de App &amp; Modo Offline</h2>
+        <h2 id="install-modal-title" class="modal-title">Instalar o Feirê</h2>
         <button type="button" class="icon-btn" onclick="closeInstallModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <div class="install-step-box" style="background: var(--bg-mint); border-color: var(--border-mint);">
-          <div class="install-step-title text-accent">Por que o botão "Baixar" não aparece como app?</div>
-          <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
-            O arquivo baixado vai para a pasta <strong>Downloads</strong> (não cria ícone sozinho). Para aparecer como <strong>aplicativo na tela inicial</strong> do celular, siga o passo abaixo no navegador:
-          </p>
-        </div>
-
         <button id="native-install-trigger" type="button" class="btn-primary hidden" style="width: 100%; justify-content: center;" onclick="triggerNativeInstall()">
-          Instalar Atalho na Tela Inicial
+          Instalar agora
         </button>
+        <div class="install-step-box">
+          <div class="install-step-title">Computador (Chrome ou Edge)</div>
+          <p class="setting-desc">Na barra de endereço ou no menu do navegador, selecione a opção de instalar o site como aplicativo, se disponível.</p>
+        </div>
         <div class="install-step-box">
           <div class="install-step-title">Android (Chrome / Edge)</div>
           <ol class="install-step-list">
@@ -2781,8 +771,8 @@
             <li>Selecione <strong>Adicionar à Tela de Início</strong>.</li>
           </ol>
         </div>
-        <button type="button" class="btn-mint" style="width: 100%; justify-content: center;" onclick="downloadOfflineHtml()">
-          Salvar Cópia Offline (.html) na Pasta Downloads
+        <button type="button" class="btn-mint" style="width: 100%; justify-content: center;" id="save-html" onclick="downloadOfflineHtml()">
+          Baixar app para uso local (.html)
         </button>
       </div>
     </div>
@@ -2793,7 +783,7 @@
     <div class="modal-card">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="couple-modal-title" class="modal-title">Compra em Casal (Tempo Real)</h2>
+        <h2 id="couple-modal-title" class="modal-title">Compra em casal</h2>
         <button type="button" class="icon-btn" onclick="closeCoupleModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -2807,19 +797,19 @@
         <div id="couple-connected-view" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
           <div class="room-code-display">
             <div>
-              <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-secondary);">CÓDIGO DA LISTA COMPARTILHADA</div>
+              <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-secondary);">CÓDIGO DA SALA LOCAL</div>
               <div id="active-room-code" class="room-code-text">FEIRA-0000</div>
             </div>
             <button type="button" class="btn-primary" onclick="copyRoomCode()">Copiar</button>
           </div>
-          <p id="couple-sync-status" style="font-size: 0.8rem; color: var(--accent-text); font-weight: 700;">● Sincronização em tempo real ativa</p>
+          <p id="couple-sync-status" style="font-size: 0.8rem; color: var(--accent-text); font-weight: 700;">Sala local · Sem sincronização entre aparelhos</p>
           <button type="button" class="btn-mint" style="width: 100%; justify-content: center;" onclick="copyCoupleInviteMessage()">Copiar convite para WhatsApp</button>
-          <button type="button" class="btn-secondary text-danger" style="width: 100%; justify-content: center;" onclick="leaveCoupleRoom()">Sair da sala compartilhada</button>
+          <button type="button" class="btn-secondary text-danger" style="width: 100%; justify-content: center;" onclick="leaveCoupleRoom()">Sair da sala</button>
         </div>
 
         <div id="couple-disconnected-view" style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 0.82rem; color: var(--text-secondary);">Conecte dois celulares na mesma lista para riscar itens simultaneamente no mercado.</p>
-          <button id="create-room-btn" type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="createCoupleRoom()">Criar código para compartilhar</button>
+          <p style="font-size: 0.82rem; color: var(--text-secondary);">O código identifica a sala neste aparelho. As alterações não são sincronizadas entre celulares.</p>
+          <button id="create-room-btn" type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="createCoupleRoom()">Criar código da sala</button>
           <div style="display: flex; gap: 8px;">
             <input id="join-room-input" type="text" class="form-input" placeholder="Ex: FEIRA-4829" style="text-transform: uppercase;" />
             <button id="join-room-btn" type="button" class="btn-mint" onclick="joinCoupleRoom()">Entrar</button>
@@ -2834,7 +824,7 @@
     <div class="modal-card" style="max-width: 420px;">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="budget-modal-title" class="modal-title">Teto de Gastos da Feira</h2>
+        <h2 id="budget-modal-title" class="modal-title">Orçamento da feira</h2>
         <button type="button" class="icon-btn" onclick="closeBudgetModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -2926,7 +916,7 @@
     <div class="modal-card" style="max-width: 440px;">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="voice-modal-title" class="modal-title">Adicionar por Voz</h2>
+        <h2 id="voice-modal-title" class="modal-title">Adicionar por voz</h2>
         <button type="button" class="icon-btn" onclick="closeVoiceModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -2949,18 +939,18 @@
         </label>
         <div class="modal-footer" style="justify-content: space-between;">
           <button type="button" class="btn-secondary" onclick="closeVoiceModal()">Fechar</button>
-          <button id="voice-confirm-btn" type="button" class="btn-primary hidden" onclick="commitVoiceTranscript()">Adicionar Agora</button>
+          <button id="voice-confirm-btn" type="button" class="btn-primary hidden" onclick="commitVoiceTranscript()">Adicionar agora</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 8. Listas por Mês -->
+  <!-- 8. Listas por mês -->
   <div id="months-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="months-modal-title">
     <div class="modal-card">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="months-modal-title" class="modal-title">Listas por Mês</h2>
+        <h2 id="months-modal-title" class="modal-title">Listas por mês</h2>
         <button type="button" class="icon-btn" onclick="closeMonthsModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -2973,15 +963,13 @@
         <div class="month-create-box">
           <span class="form-label" style="margin-bottom: 0; color: var(--accent-text);">+ Criar lista para outro mês</span>
           <div class="month-picker-grid">
-            <select id="new-month-select" class="form-select">
+            <select id="new-month-select" aria-label="Mês" class="form-select">
               <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
               <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
               <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
               <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
             </select>
-            <select id="new-year-select" class="form-select">
-              <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
-            </select>
+            <select id="new-year-select" class="form-select" aria-label="Ano"></select>
           </div>
           <div>
             <label class="month-template-option">
@@ -2993,7 +981,7 @@
               <div><strong>Lista em branco</strong><div style="font-size: 0.72rem; color: var(--text-secondary);">Comece do zero e adicione somente o que precisar.</div></div>
             </label>
           </div>
-          <button type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="createNewMonthList()">Criar e Abrir Mês</button>
+          <button type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="createNewMonthList()">Criar lista</button>
         </div>
       </div>
     </div>
@@ -3020,31 +1008,16 @@
   </div>
 
   <!-- 10. Conta Google & Sincronização na Nuvem -->
-  <div id="auth-modal" class="modal-backdrop hidden auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal-card auth-gate-card" style="max-width: 420px;">
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card" style="max-width: 420px;">
       <div class="sheet-grabber"></div>
       <div class="modal-header">
-        <h2 id="auth-modal-title" class="modal-title">Bem-vindo ao Feirê</h2>
+        <h2 id="auth-modal-title" class="modal-title">Minha conta</h2>
         <button id="auth-close-btn" type="button" class="icon-btn" onclick="closeAuthModal()" aria-label="Fechar">
           <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <div id="auth-logged-out-view" style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.45;">
-            Entre com sua conta <strong>Google</strong> para começar. Suas listas ficam salvas e disponíveis quando você voltar, inclusive em outros aparelhos.
-          </p>
-          <button id="google-signin-btn" type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="signInWithGoogleAccount()">
-            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#FFFFFF" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#FFFFFF" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FFFFFF" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-              <path fill="#FFFFFF" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-            <span>Continuar com Google</span>
-          </button>
-        </div>
-
         <div id="auth-logged-in-view" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-mint); border: 1px solid var(--border-mint);">
             <img id="auth-profile-photo" src="" alt="Foto" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--bg-card);" />
@@ -3057,10 +1030,10 @@
             ● Sincronizado automaticamente na nuvem
           </div>
           <button type="button" class="btn-mint" style="width: 100%; justify-content: center;" onclick="syncUserCloudData(true)">
-            Sincronizar Agora
+            Sincronizar agora
           </button>
           <button type="button" class="btn-secondary text-danger" style="width: 100%; justify-content: center;" onclick="signOutGoogleAccount()">
-            Sair da Conta Google
+            Sair da conta Google
           </button>
         </div>
       </div>
@@ -3101,8 +1074,8 @@
     };
 
     const CATEGORIES = [
-      { id: 'frutas', name: 'Hortifrúti — Frutas', short: 'Frutas' },
-      { id: 'legumes', name: 'Hortifrúti — Legumes, Verduras & Temperos', short: 'Legumes & Verduras' },
+      { id: 'frutas', name: 'Frutas', short: 'Frutas' },
+      { id: 'legumes', name: 'Legumes e verduras', short: 'Legumes & Verduras' },
       { id: 'carnes', name: 'Carnes, Peixes & Ovos', short: 'Carnes & Ovos' },
       { id: 'laticinios', name: 'Laticínios & Frios', short: 'Laticínios' },
       { id: 'padaria', name: 'Padaria & Massas', short: 'Padaria & Massas' },
@@ -3114,8 +1087,6 @@
 
     const DEFAULT_CATEGORY_ORDER = CATEGORIES.map((c) => c.id);
 
-    const INITIAL_ITEMS = [];
-
     /**
      * =========================================================================
      * 2. ESTADO GLOBAL, HAPTICS & PERSISTÊNCIA POR MÊS
@@ -3124,7 +1095,10 @@
     const STORAGE_ITEMS_KEY = 'lista_feira_items_v3';
     const STORAGE_SETTINGS_KEY = 'lista_feira_settings_v3';
     const STORAGE_MONTHS_KEY = 'lista_feira_months_v1';
-    const DEFAULT_MONTH_ID = '2026-12';
+    const isDemo = new URLSearchParams(location.search).has('demo');
+    const isOfflineCopy = location.protocol === 'file:' && document.body.hasAttribute('data-offline-copy');
+    const today = new Date();
+    const DEFAULT_MONTH_ID = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
 
     const MONTH_NAMES_PT = {
       '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
@@ -3174,7 +1148,7 @@
     function formatMonthLabel(monthId) {
       const [year, month] = String(monthId || DEFAULT_MONTH_ID).split('-');
       const monthName = MONTH_NAMES_PT[month] || month || 'Dezembro';
-      return `${monthName} ${year || '2026'}`;
+      return `${monthName} ${year || today.getFullYear()}`;
     }
 
     function updateMonthSelectorUI() {
@@ -3186,6 +1160,15 @@
     }
 
     function openMonthsModal() {
+      const [year, month] = state.activeMonthId.split('-').map(Number);
+      const next = new Date(year, month, 1);
+      const years = document.getElementById('new-year-select');
+      const startYear = Math.min(today.getFullYear(), year) - 2;
+      const endYear = Math.max(today.getFullYear(), year) + 5;
+      years.replaceChildren();
+      for (let y = startYear; y <= endYear; y++) years.add(new Option(y, y));
+      years.value = next.getFullYear();
+      document.getElementById('new-month-select').value = String(next.getMonth() + 1).padStart(2, '0');
       renderSavedMonthsList();
       openModal('months-modal');
     }
@@ -3215,13 +1198,13 @@
 
           return `
             <div class="month-item-card ${isActive ? 'active' : ''}">
-              <div class="month-item-main" onclick="switchActiveMonth('${id}')">
+              <button class="month-item-main" onclick="switchActiveMonth('${id}')">
                 <div class="month-item-name">
                   ${escapeHtml(m.label || formatMonthLabel(id))}
                   ${isActive ? '<span class="month-active-pill">Atual</span>' : ''}
                 </div>
                 <div class="month-item-meta">${doneCount}/${items.length} itens • ${formatBRL(totalSpent)}</div>
-              </div>
+              </button>
               ${deleteBtnHtml}
             </div>
           `;
@@ -3258,7 +1241,7 @@
     function createNewMonthList() {
       try {
         const monthVal = document.getElementById('new-month-select')?.value || '01';
-        const yearVal = document.getElementById('new-year-select')?.value || '2027';
+        const yearVal = document.getElementById('new-year-select')?.value || String(today.getFullYear());
         const newId = `${yearVal}-${monthVal}`;
 
         if (state.months[newId]) {
@@ -3276,11 +1259,6 @@
             checked: false,
             checkedBy: '',
             pickedQty: '',
-          }));
-        } else if (templateMode === 'default59') {
-          nextItems = INITIAL_ITEMS.map((item, idx) => ({
-            ...item,
-            id: `m-${newId}-def-${idx}-${Date.now()}`,
           }));
         }
 
@@ -3321,7 +1299,7 @@
 
     function saveItems() {
       try {
-        localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(state.items));
+        if (!isDemo) localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(state.items));
         persistMonthsStore();
         syncCoupleRoomState();
       } catch (err) {}
@@ -3344,6 +1322,7 @@
           state.months[state.activeMonthId].budgetLimit = state.budgetLimit || 0;
           state.months[state.activeMonthId].durationMs = getElapsedTimerMs();
         }
+        if (isDemo) return;
         localStorage.setItem(
           STORAGE_MONTHS_KEY,
           JSON.stringify({
@@ -3352,7 +1331,7 @@
             purchaseHistory: state.purchaseHistory,
           })
         );
-        scheduleCloudSync();
+        window.scheduleCloudSync?.();
       } catch (err) {}
     }
 
@@ -3363,6 +1342,7 @@
           state.months[state.activeMonthId].durationMs = getElapsedTimerMs();
         }
         persistMonthsStore();
+        if (isDemo) return;
         localStorage.setItem(
           STORAGE_SETTINGS_KEY,
           JSON.stringify({
@@ -3431,9 +1411,17 @@
         }
       } catch (err) {}
 
+      try {
+        const choice = sessionStorage.getItem('feire_theme');
+        if (choice) {
+          state.darkMode = choice === 'dark';
+          sessionStorage.removeItem('feire_theme');
+        }
+      } catch {}
+
       if (!state.months || Object.keys(state.months).length === 0) {
         const legacyItems = loadLegacyItemsIfAny();
-        const initialItems = legacyItems || INITIAL_ITEMS.map((item) => ({ ...item }));
+        const initialItems = legacyItems || [];
         state.activeMonthId = DEFAULT_MONTH_ID;
         state.months = {
           [DEFAULT_MONTH_ID]: {
@@ -3667,13 +1655,16 @@
 
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
+        btn.setAttribute('aria-current', btn.dataset.tab === tabName ? 'page' : 'false');
       });
 
       const fabDock = document.getElementById('list-fab-dock');
       if (fabDock) fabDock.classList.toggle('hidden', tabName !== 'list');
+      document.querySelector('.fab-primary').classList.toggle('hidden', tabName !== 'list');
 
-      const bagBar = document.getElementById('ifood-bag-bar');
-      if (bagBar) bagBar.classList.toggle('hidden', tabName !== 'list');
+      document.getElementById('page-title').textContent = {
+        list: 'Lista de compras', tools: 'Ferramentas', summary: 'Resumo', settings: 'Ajustes'
+      }[tabName];
 
       if (tabName === 'summary') renderSummaryDashboard();
       if (tabName === 'settings') updateMarketModeControlsUI();
@@ -3813,7 +1804,7 @@
         const [yr, mo] = String(entry.monthId).split('-').map(Number);
         const approxDate = entry.date
           ? new Date(entry.date + 'T12:00:00')
-          : new Date(yr || 2026, (mo || 12) - 1, 15);
+          : new Date(yr || today.getFullYear(), (mo || 12) - 1, 15);
 
         (entry.items || []).forEach((item) => {
           const key = item.normalizedName || normalizeText(item.name);
@@ -3833,7 +1824,7 @@
       const list = Array.from(productStats.values()).filter((p) => !q || normalizeText(p.name).includes(q));
 
       if (list.length === 0) {
-        container.innerHTML = `<div style="text-align: center; padding: 20px 10px; font-size: 0.8rem; color: var(--text-secondary);">Marque itens no carrinho ou toque em <strong>"Finalizar Feira"</strong> para registrar histórico de valores e durabilidade.</div>`;
+        container.innerHTML = `<div style="text-align: center; padding: 20px 10px; font-size: 0.8rem; color: var(--text-secondary);">Marque itens no carrinho ou toque em <strong>"Finalizar feira"</strong> para registrar histórico de valores e durabilidade.</div>`;
         return;
       }
 
@@ -3918,6 +1909,7 @@
       }
 
       const normNew = normalizeText(rawName);
+      document.getElementById('item-category').dataset.manual = 'true';
       const existing = getAllCategories().find(
         (c) => normalizeText(c.name) === normNew || normalizeText(c.short) === normNew
       );
@@ -3948,13 +1940,13 @@
       populateCategorySelect();
       document.getElementById('item-category').value = newId;
       toggleNewAisleBox(false);
-      renderCategoryPills();
+      renderAisleFilter();
       showToast(`Corredor "${formattedName}" criado!`);
     }
 
     function renderApp() {
       updateHeaderMetrics();
-      renderCategoryPills();
+      renderAisleFilter();
       renderCategoriesAndItems();
       updateToggleAllAislesButton();
       updateShoppingTimerUI();
@@ -3967,7 +1959,7 @@
       const pending = total - checked;
       const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
 
-      document.getElementById('progress-text').textContent = `${checked}/${total} itens (${pct}%)`;
+      document.getElementById('progress-text').textContent = `${checked} de ${total} no carrinho · ${pct}%`;
       document.getElementById('progress-bar').style.width = `${pct}%`;
 
       document.getElementById('count-all').textContent = total;
@@ -3977,11 +1969,6 @@
       const totalSpent = state.items.reduce((sum, item) => sum + getItemTotalValue(item), 0);
       document.getElementById('total-price-display').textContent = formatBRL(totalSpent);
 
-      const bagCountEl = document.getElementById('ifood-bag-count');
-      const bagTotalEl = document.getElementById('ifood-bag-total');
-      if (bagCountEl) bagCountEl.textContent = checked;
-      if (bagTotalEl) bagTotalEl.textContent = formatBRL(totalSpent);
-
       const banner = document.getElementById('completion-banner');
       if (banner) {
         banner.classList.toggle('hidden', !(total > 0 && checked === total));
@@ -3990,24 +1977,15 @@
       updateBudgetUI(totalSpent);
     }
 
-    function renderCategoryPills() {
-      const container = document.getElementById('category-pills');
-      if (!container) return;
-
-      const pills = [
-        `<button type="button" data-cat="all" class="cat-pill ${state.selectedCategory === 'all' ? 'active' : ''}">Todos os corredores</button>`,
-      ];
-
-      getOrderedCategories().forEach((cat) => {
-        const count = state.items.filter((i) => i.category === cat.id).length;
-        if (count === 0) return;
-        const active = state.selectedCategory === cat.id ? 'active' : '';
-        pills.push(
-          `<button type="button" data-cat="${cat.id}" class="cat-pill ${active}">${escapeHtml(cat.short)} (${count})</button>`
-        );
-      });
-
-      container.innerHTML = pills.join('');
+    function renderAisleFilter() {
+      const select = document.getElementById('aisle-filter');
+      select.replaceChildren(new Option('Todos os corredores', 'all'));
+      for (const cat of getOrderedCategories()) {
+        const count = state.items.filter(item => item.category === cat.id).length;
+        if (count) select.add(new Option(`${cat.short} (${count})`, cat.id));
+      }
+      select.value = state.selectedCategory;
+      if (select.selectedIndex < 0) select.value = state.selectedCategory = 'all';
     }
 
     function renderCategoriesAndItems() {
@@ -4015,6 +1993,11 @@
       const emptyState = document.getElementById('empty-state');
       if (!container) return;
 
+      const firstList = !state.items.length && !state.searchQuery;
+      document.getElementById('first-list').classList.toggle('hidden', !firstList);
+      document.getElementById('no-results').classList.toggle('hidden', firstList);
+      document.getElementById('view-list').classList.toggle('no-items', firstList);
+      document.querySelectorAll('.filter-tab').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === state.filter));
       const query = normalizeText(state.searchQuery.trim());
       const orderedCats = getOrderedCategories().filter(
         (c) => state.selectedCategory === 'all' || state.selectedCategory === c.id
@@ -4086,7 +2069,7 @@
               </button>
               ${reorderControls}
             </div>
-            <div class="accordion-content ${isCollapsed ? 'collapsed' : ''}">
+            <div class="accordion-content ${isCollapsed ? 'collapsed' : ''}" ${isCollapsed ? 'inert' : ''}>
               <div class="accordion-inner">
                 <div class="items-stack">${itemsHtml}</div>
               </div>
@@ -4162,7 +2145,7 @@
 
       return `
         <article class="item-card ${checkedClass} ${toggledClass}" data-item-id="${item.id}">
-          <button type="button" class="check-touch-area ${checkedClass}" onclick="toggleItemChecked('${item.id}')" aria-label="Marcar ${escapeHtml(item.name)}">
+          <button type="button" class="check-touch-area ${checkedClass}" aria-pressed="${item.checked}" onclick="toggleItemChecked('${item.id}')" aria-label="Marcar ${escapeHtml(item.name)}">
             <span class="check-box-visual">${item.checked ? ICONS.check : ''}</span>
           </button>
           <div class="item-info">
@@ -4190,12 +2173,10 @@
               <div class="price-input-wrap">
                 <span class="price-prefix">R$</span>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
                   inputmode="decimal"
                   class="price-input"
-                  value="${escapeHtml(item.price || '')}"
+                  value="${escapeHtml(String(item.price || '').replace('.', ','))}"
                   placeholder="0,00"
                   title="Valor unitário (multiplica pela quantidade pega)"
                   aria-label="Valor unitário de ${escapeHtml(item.name)}"
@@ -4324,8 +2305,13 @@
     function updateItemPrice(id, rawValue) {
       const item = state.items.find((i) => i.id === id);
       if (!item) return;
-      const parsed = parseFloat(String(rawValue).replace(',', '.'));
-      item.price = !isNaN(parsed) && parsed > 0 ? parsed.toFixed(2) : '';
+      const parsed = Number(String(rawValue).replace(',', '.'));
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        renderApp();
+        showToast('Informe um preço válido, como 5,90.');
+        return;
+      }
+      item.price = parsed > 0 ? parsed.toFixed(2) : '';
       const autoAdded = tryAutoAddItemToCart(item);
       saveItems();
       renderApp();
@@ -4572,14 +2558,32 @@
      * 7. MODAIS (ITEM, ORÇAMENTO, COMPARADOR, VOZ, WHATSAPP, CASAL, PWA)
      * =========================================================================
      */
+    const modalStack = [];
+    const focusOrigin = new WeakMap();
+    function updateModalFocus() {
+      const active = modalStack.at(-1);
+      for (const child of document.body.children) {
+        if (!child.matches('script, #toast')) child.inert = Boolean(active && child !== active);
+      }
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (!el || modalStack.includes(el)) return;
+      focusOrigin.set(el, document.activeElement);
+      modalStack.push(el);
+      el.classList.remove('hidden');
+      updateModalFocus();
+      el.querySelector('button')?.focus({ preventScroll: true });
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      if (!modalStack.includes(el)) return;
+      modalStack.splice(modalStack.indexOf(el), 1);
+      el.classList.add('hidden');
+      updateModalFocus();
+      focusOrigin.get(el)?.focus({ preventScroll: true });
     }
 
     function populateCategorySelect() {
@@ -4590,15 +2594,17 @@
 
     function openItemModal(editId = null) {
       populateCategorySelect();
+      delete document.getElementById('item-category').dataset.manual;
       document.getElementById('item-form').reset();
       document.getElementById('edit-item-id').value = '';
       document.getElementById('weight-calc-preview').textContent = '';
       toggleNewAisleBox(false);
 
+      document.querySelector('.weight-calc-panel').open = false;
       if (editId) {
         const item = state.items.find((i) => i.id === editId);
         if (item) {
-          document.getElementById('item-modal-title').textContent = 'Editar Item';
+          document.getElementById('item-modal-title').textContent = 'Editar item';
           document.getElementById('edit-item-id').value = item.id;
           document.getElementById('item-name').value = item.name;
           document.getElementById('item-qty').value = item.qty || '';
@@ -4607,7 +2613,7 @@
           document.getElementById('item-category').value = item.category;
         }
       } else {
-        document.getElementById('item-modal-title').textContent = 'Novo Item';
+        document.getElementById('item-modal-title').textContent = 'Novo item';
         if (state.selectedCategory !== 'all') {
           document.getElementById('item-category').value = state.selectedCategory;
         }
@@ -4662,6 +2668,7 @@
       showToast('Limite de orçamento removido');
     }
     function updateBudgetUI(totalSpent) {
+      document.getElementById('budget-label').textContent = state.budgetLimit ? 'Editar orçamento' : 'Definir orçamento';
       const strip = document.getElementById('header-budget-strip');
       if (!strip) return;
       if (!state.budgetLimit || state.budgetLimit <= 0) {
@@ -4949,7 +2956,8 @@
         state.collapsedCategories[p.category] = false;
       });
       saveItems();
-      renderApp();
+      resetFilters();
+      switchTab('list');
       closeImportModal();
       showToast(`${parsed.length} itens importados para a lista!`);
     }
@@ -5015,7 +3023,7 @@
       if (!raw) { showToast('Digite o código da sala'); return; }
       state.coupleRoomCode = raw;
       updateCoupleUI();
-      showToast(`Conectado à sala ${raw}!`);
+      showToast(`Sala local ${raw}!`);
     }
     function leaveCoupleRoom() {
       state.coupleRoomCode = '';
@@ -5029,7 +3037,7 @@
     }
     function copyCoupleInviteMessage() {
       if (!state.coupleRoomCode) return;
-      copyTextToClipboard(`Vamos fazer a feira juntos pelo Feirê!\n\n1. Baixe o app: https://felipehenque16-cyber.github.io/abastecendo-a-nave/\n2. Abra o Feirê, toque em "Casal" e entre com o código: ${state.coupleRoomCode}\n\nCódigo da lista: ${state.coupleRoomCode}`);
+      copyTextToClipboard(`Vamos fazer a feira juntos pelo Feirê!\n\n1. Baixe o app: https://felipehenque16-cyber.github.io/abastecendo-a-nave/\n2. Abra o Feirê, toque em "Casal" e entre com o código: ${state.coupleRoomCode}\n\nO código não sincroniza as compras entre celulares. Código da sala: ${state.coupleRoomCode}`);
       showToast('Convite copiado para o WhatsApp!');
     }
 
@@ -5052,8 +3060,8 @@
       if (disconnectedView) disconnectedView.classList.toggle('hidden', connected);
       if (settingsDesc) {
         settingsDesc.textContent = connected
-          ? `Conectado à sala ${state.coupleRoomCode}`
-          : 'Conecte dois celulares para riscar itens simultaneamente.';
+          ? `Sala local ${state.coupleRoomCode}`
+          : 'Identifique quem marcou os itens neste aparelho.';
       }
       if (settingsStatus) settingsStatus.textContent = connected ? 'Ativo' : 'Configurar';
     }
@@ -5061,6 +3069,7 @@
     function syncCoupleRoomState() {
       if (!state.coupleRoomCode) return;
       try {
+        if (isDemo) return;
         localStorage.setItem(
           `lista_feira_room_${state.coupleRoomCode}`,
           JSON.stringify({
@@ -5129,13 +3138,26 @@
       }
     }
 
-    function downloadOfflineHtml() {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const ok = triggerDownloadFile('lista-de-feira-app.html', htmlContent, 'text/html;charset=utf-8');
-      if (ok) {
-        showToast('Salvo na pasta Downloads do celular! Abra pelo app Arquivos.');
-      } else {
-        showToast('Abra o app direto no navegador para salvar.');
+    // Gera um app local em branco, sem incluir dados pessoais ou campos preenchidos.
+    async function downloadOfflineHtml() {
+      try {
+        const [html, css, logo] = await Promise.all(['index.html', 'styles.css', 'assets/marca.svg'].map(async path => {
+          const response = await fetch(path);
+          if (!response.ok) throw Error();
+          return response.text();
+        }));
+        const copy = new DOMParser().parseFromString(html, 'text/html');
+        copy.body.dataset.offlineCopy = '';
+        copy.querySelectorAll('link, .mascot, #first-list img').forEach(el => el.remove());
+        copy.querySelector('.logo img').src = 'data:image/svg+xml,' + encodeURIComponent(logo);
+        const style = copy.createElement('style');
+        // Use as fontes do sistema no arquivo independente.
+        style.textContent = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+        copy.head.append(style);
+        const ok = triggerDownloadFile('feire-local.html', '<!DOCTYPE html>' + copy.documentElement.outerHTML, 'text/html;charset=utf-8');
+        showToast(ok ? 'Cópia local baixada sem os dados da conta.' : 'O navegador bloqueou o download.');
+      } catch {
+        showToast('Conecte-se à internet para baixar uma cópia do app.');
       }
     }
 
@@ -5246,13 +3268,13 @@
       if (action === 'finishShopping') {
         const checkedCount = state.items.filter((i) => i.checked).length;
         const elapsedText = formatDurationClock(getElapsedTimerMs());
-        titleEl.textContent = 'Finalizar Feira';
+        titleEl.textContent = 'Finalizar feira';
         msgEl.textContent = `Deseja encerrar o cronômetro (${elapsedText}) e salvar os ${checkedCount} itens comprados no histórico de ${formatMonthLabel(state.activeMonthId)}?`;
       } else if (action === 'clearChecked') {
         titleEl.textContent = 'Remover itens marcados';
         msgEl.textContent = 'Todos os itens que já estão no carrinho serão removidos da lista deste mês.';
       } else if (action === 'restoreDefault') {
-        titleEl.textContent = 'Restaurar lista padrão';
+        titleEl.textContent = 'Limpar lista';
         msgEl.textContent = 'Todos os itens deste mês serão removidos.';
       } else if (action === 'deleteMonth') {
         titleEl.textContent = 'Excluir lista do mês';
@@ -5321,7 +3343,18 @@
       state.darkMode = !state.darkMode;
       triggerHaptic(8);
       applyTheme();
-      saveSettings();
+      if (document.body.classList.contains('welcome')) {
+        try { sessionStorage.setItem('feire_theme', state.darkMode ? 'dark' : 'light'); } catch {}
+        updateDemoLinks();
+      } else {
+        saveSettings();
+      }
+    }
+
+    function updateDemoLinks() {
+      document.querySelectorAll('.demo-link').forEach(link => {
+        link.href = state.darkMode ? '?demo&tema=escuro' : '?demo';
+      });
     }
 
     function applyTheme() {
@@ -5334,7 +3367,7 @@
         darkSwitch.setAttribute('aria-checked', String(state.darkMode));
       }
       const metaTheme = document.getElementById('meta-theme-color');
-      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#161618' : '#FFFFFF');
+      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#15251e' : document.body.classList.contains('welcome') ? '#fffbef' : '#ffffff');
     }
 
     // Helpers
@@ -5343,7 +3376,7 @@
       if (/\b(banana|abacaxi|uva|morango|tangerina|pera|maca|mamao|melancia|melao|laranja|limao|manga|abacate)\b/.test(n)) return 'frutas';
       if (/\b(alho|alface|rucula|repolho|abobora|batata|cenoura|cebola|abobrinha|berinjela|brocolis|pepino|tomate|coentro|cheiro|couve)\b/.test(n)) return 'legumes';
       if (/\b(frango|peixe|tilapia|merluza|pescada|camarao|atum|ovo|ovos|carne|bife|sardinha|linguica)\b/.test(n)) return 'carnes';
-      if (/\b(ricota|requeijao|doce de leite|iogurte|queijo|mussarela|mucarela|coalho|parmesao|manteiga|requeijao)\b/.test(n)) return 'laticinios';
+      if (/\b(leite|ricota|requeijao|doce de leite|iogurte|queijo|mussarela|mucarela|coalho|parmesao|manteiga|requeijao)\b/.test(n)) return 'laticinios';
       if (/\b(pao|pastel|macarrao|espaguete|parafuso|penne|torrada|biscoito)\b/.test(n)) return 'padaria';
       if (/\b(molho|creme de leite|maionese|ketchup|mostarda|vinagre|paprica|curcuma|oregano|fermento|tempero|sal)\b/.test(n)) return 'temperos';
       if (/\b(cafe|cha|suco|agua|refrigerante)\b/.test(n)) return 'bebidas';
@@ -5409,6 +3442,13 @@
      * =========================================================================
      */
     function initEventListeners() {
+      const category = document.getElementById('item-category');
+      category.addEventListener('change', () => category.dataset.manual = 'true');
+      document.getElementById('item-name').addEventListener('input', e => {
+        if (!category.dataset.manual && state.selectedCategory === 'all' && !document.getElementById('edit-item-id').value) {
+          category.value = inferCategoryFromName(e.target.value);
+        }
+      });
       document.getElementById('search-input')?.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         document.getElementById('clear-search-btn')?.classList.toggle('hidden', !state.searchQuery);
@@ -5431,12 +3471,9 @@
         });
       });
 
-      document.getElementById('category-pills')?.addEventListener('click', (e) => {
-        const pill = e.target.closest('[data-cat]');
-        if (!pill) return;
-        const cat = pill.dataset.cat;
-        state.selectedCategory = state.selectedCategory === cat && cat !== 'all' ? 'all' : cat;
-        renderApp();
+      document.getElementById('aisle-filter').addEventListener('change', e => {
+        state.selectedCategory = e.target.value;
+        renderCategoriesAndItems();
       });
 
       document.getElementById('item-form')?.addEventListener('submit', (e) => {
@@ -5469,7 +3506,8 @@
         }
         state.collapsedCategories[category] = false;
         saveItems();
-        renderApp();
+        if (editId) renderApp();
+        else resetFilters();
         closeItemModal();
       });
 
@@ -5508,16 +3546,21 @@
         reader.readAsText(file);
       });
 
-      const updateNet = () => {
-        const badge = document.getElementById('connection-badge');
-        const text = document.getElementById('connection-text');
-        if (!badge || !text) return;
-        badge.classList.toggle('offline', !navigator.onLine);
-        text.textContent = navigator.onLine ? 'Offline pronto' : 'Modo offline ativo';
-      };
-      window.addEventListener('online', updateNet);
-      window.addEventListener('offline', updateNet);
-      updateNet();
+      // As ações mudam de posição sem duplicar controles ou eventos.
+      const mobile = matchMedia('(max-width: 880px)');
+      const add = document.querySelector('.fab-primary');
+      const voice = document.querySelector('.fab-voice');
+      const dock = document.getElementById('list-fab-dock');
+      function placeActions() {
+        if (mobile.matches) {
+          document.querySelector('[data-tab="summary"]').after(add);
+          document.querySelector('.search-box').append(voice);
+        } else {
+          dock.append(voice, add);
+        }
+      }
+      mobile.addEventListener('change', placeActions);
+      placeActions();
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -5530,304 +3573,75 @@
         const tag = (e.target && e.target.tagName) || '';
         const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
         if (e.key === 'Escape') {
-          ['item-modal', 'import-modal', 'install-modal', 'couple-modal', 'budget-modal', 'comparator-modal', 'voice-modal', 'months-modal', 'confirmModal'].forEach(closeModal);
+          const modal = modalStack.at(-1);
+          if (modal) modal.querySelector('.modal-header button')?.click();
           return;
         }
-        if (isTyping) return;
+        if (isTyping || modalStack.length || document.body.classList.contains('welcome') || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === '/') {
           e.preventDefault();
           switchTab('list');
           document.getElementById('search-input')?.focus();
         } else if (e.key.toLowerCase() === 'n') {
           e.preventDefault();
+          switchTab('list');
           openItemModal();
         }
       });
     }
 
-    function setupDynamicPwaManifest() {
-      try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1B5E3A"/><stop offset="100%" stop-color="#2D7A50"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><circle cx="256" cy="72" r="18" fill="#FFFFFF" stroke="none"/><path d="M234 168c-13-35-38-53-61-56M278 168c13-35 38-53 61-56" stroke-width="24"/><path d="M240 216c-45-69-141-80-157-11-13 54 48 93 149 75" fill="#FFFFFF" fill-opacity="0.18" stroke-width="26"/><path d="M272 216c45-69 141-80 157-11 13 54-48 93-149 75" fill="#FFFFFF" fill-opacity="0.18" stroke-width="26"/><path d="M232 288c-75 3-117 51-96 99 18 42 80 21 107-38" fill="#FFFFFF" fill-opacity="0.14" stroke-width="26"/><path d="M280 288c75 3 117 51 96 99-18 42-80 21-107-38" fill="#FFFFFF" fill-opacity="0.14" stroke-width="26"/><circle cx="154" cy="216" r="18" fill="#FFFFFF" stroke="none"/><circle cx="358" cy="216" r="18" fill="#FFFFFF" stroke="none"/><rect x="238" y="172" width="36" height="212" rx="18" fill="#FFFFFF" stroke="none"/></g></svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-        document.getElementById('apple-touch-icon')?.setAttribute('href', iconUrl);
-
-        const manifest = {
-          name: 'Feirê — Feira & Supermercado',
-          short_name: 'Feirê',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#F7F6F2',
-          theme_color: '#1B5E3A',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }],
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        document.getElementById('pwa-manifest')?.setAttribute('href', URL.createObjectURL(blob));
-      } catch (err) {}
+    // A demonstração nunca lê ou persiste as listas da conta.
+    function loadDemo() {
+      state.items = [
+        ['Banana-prata', '1 kg'], ['Maçã gala', '6 un'], ['Laranja', '1 kg', '6.50'],
+        ['Tomate', '500 g'], ['Alface', '1 un', '3.90'], ['Cenoura', '1 kg', '5.99'],
+        ['Ovos', '1 dúzia'], ['Filé de frango', '1 kg', '22.90'],
+        ['Leite integral', '2 L'], ['Queijo minas', '300 g'], ['Pão francês', '6 un'],
+        ['Arroz', '5 kg', '28.90'], ['Feijão', '1 kg'], ['Café', '500 g']
+      ].map(([name, qty, price = ''], index) => ({
+        id: 'demo-' + index, name, qty, category: inferCategoryFromName(name),
+        price, pickedQty: price ? '1' : '', checked: Boolean(price)
+      }));
+      state.budgetLimit = 180;
+      persistMonthsStore();
+      updateMonthSelectorUI();
+      updateMarketModeControlsUI();
+      initShoppingTimer();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      setupDynamicPwaManifest();
-      loadSettings();
-      initEventListeners();
+    function showWorkspace() {
+      document.body.classList.remove('welcome');
+      document.getElementById('workspace').hidden = false;
+      applyTheme();
       renderApp();
-    });
-  </script>
-
-  <!-- =========================================================================
-       FIREBASE AUTHENTICATION (LOGIN COM GOOGLE) & SINCRONIZAÇÃO NA NUVEM
-       ========================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      setPersistence,
-      browserLocalPersistence,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBMi1HjmqaEvxv750TWKSPTd5MJoMrQ3ZE",
-      authDomain: "cosmo-interior.firebaseapp.com",
-      projectId: "cosmo-interior",
-      storageBucket: "cosmo-interior.firebasestorage.app",
-      messagingSenderId: "301100407853",
-      appId: "1:301100407853:web:8f8cb7f822a37db7ba2ca4",
-      measurementId: "G-695S16J8NT"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    await setPersistence(auth, browserLocalPersistence);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
-
-    let currentGoogleUser = null;
-    let authGateActive = true;
-    let cloudSyncDebounce = null;
-    let isApplyingCloudData = false;
-
-    function getCloudDocRef(uid) {
-      const appId = typeof __app_id !== "undefined" ? __app_id : "cosmo-interior";
-      return doc(db, "artifacts", appId, "users", uid, "feira_sync", "state");
     }
 
-    function updateGoogleAuthUI(user) {
-      currentGoogleUser = user || null;
-      const isLoggedIn = Boolean(user && !user.isAnonymous);
-
-      const headerBtn = document.getElementById("google-auth-header-btn");
-      const headerAvatar = document.getElementById("google-header-avatar");
-      const headerIcon = document.getElementById("google-header-icon");
-      const headerLabel = document.getElementById("google-header-label");
-
-      const settingsTitle = document.getElementById("settings-google-title");
-      const settingsDesc = document.getElementById("settings-google-desc");
-      const settingsStatus = document.getElementById("settings-google-status");
-
-      const loggedOutView = document.getElementById("auth-logged-out-view");
-      const loggedInView = document.getElementById("auth-logged-in-view");
-      const photoEl = document.getElementById("auth-profile-photo");
-      const nameEl = document.getElementById("auth-profile-name");
-      const emailEl = document.getElementById("auth-profile-email");
-
-      if (isLoggedIn) {
-        const firstName = (user.displayName || user.email || "Conta").split(" ")[0];
-        headerBtn?.classList.add("signed-in");
-        if (headerLabel) headerLabel.textContent = firstName;
-        if (user.photoURL && headerAvatar) {
-          headerAvatar.src = user.photoURL;
-          headerAvatar.classList.remove("hidden");
-          headerIcon?.classList.add("hidden");
-        } else {
-          headerAvatar?.classList.add("hidden");
-          headerIcon?.classList.remove("hidden");
-        }
-
-        if (settingsTitle) settingsTitle.textContent = user.displayName || "Conta Google conectada";
-        if (settingsDesc) settingsDesc.textContent = user.email || "Sincronização na nuvem ativa";
-        if (settingsStatus) settingsStatus.textContent = "Conectado ›";
-
-        loggedOutView?.classList.add("hidden");
-        loggedInView?.classList.remove("hidden");
-        if (photoEl) {
-          photoEl.src = user.photoURL || "https://placehold.co/88x88/1B5E3A/FFFFFF?text=" + encodeURIComponent(firstName.charAt(0).toUpperCase());
-        }
-        if (nameEl) nameEl.textContent = user.displayName || "Usuário Google";
-        if (emailEl) emailEl.textContent = user.email || "";
-
-        if (!state.partnerName && user.displayName) {
-          state.partnerName = firstName;
-          saveSettings();
-        }
-      } else {
-        headerBtn?.classList.remove("signed-in");
-        if (headerLabel) headerLabel.textContent = "Entrar";
-        headerAvatar?.classList.add("hidden");
-        headerIcon?.classList.remove("hidden");
-
-        if (settingsTitle) settingsTitle.textContent = "Entrar com Google";
-        if (settingsDesc) settingsDesc.textContent = "Salve suas listas mensais e históricos na nuvem automaticamente.";
-        if (settingsStatus) settingsStatus.textContent = "Conectar ›";
-
-        loggedOutView?.classList.remove("hidden");
-        loggedInView?.classList.add("hidden");
-      }
-    }
-
-    async function loadOrMergeCloudData(user) {
-      if (!user || user.isAnonymous) return;
-      const statusEl = document.getElementById("auth-cloud-sync-status");
-      if (statusEl) statusEl.textContent = "⏳ Sincronizando listas com a nuvem...";
-
-      try {
-        const ref = getCloudDocRef(user.uid);
-        const snap = await getDoc(ref);
-
-        if (snap.exists()) {
-          const remote = snap.data();
-          if (remote && remote.months && typeof remote.months === "object" && Object.keys(remote.months).length > 0) {
-            isApplyingCloudData = true;
-            state.months = { ...state.months, ...remote.months };
-            if (Array.isArray(remote.purchaseHistory) && remote.purchaseHistory.length > 0) {
-              state.purchaseHistory = remote.purchaseHistory;
-            }
-            if (Array.isArray(remote.customCategories)) {
-              state.customCategories = remote.customCategories;
-            }
-            if (Array.isArray(remote.categoryOrder) && remote.categoryOrder.length > 0) {
-              state.categoryOrder = remote.categoryOrder;
-            }
-            if (remote.activeMonthId && state.months[remote.activeMonthId]) {
-              state.activeMonthId = remote.activeMonthId;
-            }
-            const activeObj = state.months[state.activeMonthId];
-            if (activeObj) {
-              state.items = Array.isArray(activeObj.items) ? activeObj.items : state.items;
-              state.budgetLimit = typeof activeObj.budgetLimit === "number" ? activeObj.budgetLimit : state.budgetLimit;
-            }
-            persistMonthsStore();
-            saveSettings();
-            updateMonthSelectorUI();
-            renderApp();
-            isApplyingCloudData = false;
-          }
-        }
-        await pushCloudState(user);
-        if (statusEl) statusEl.textContent = "● Sincronizado automaticamente na nuvem";
-      } catch (err) {
-        isApplyingCloudData = false;
-        if (statusEl) statusEl.textContent = "⚠️ Modo offline (sincroniza ao voltar internet)";
-      }
-    }
-
-    async function pushCloudState(user = currentGoogleUser) {
-      if (!user || user.isAnonymous || isApplyingCloudData) return;
-      try {
-        const ref = getCloudDocRef(user.uid);
-        await setDoc(
-          ref,
-          {
-            activeMonthId: state.activeMonthId,
-            months: state.months,
-            purchaseHistory: state.purchaseHistory,
-            customCategories: state.customCategories,
-            categoryOrder: state.categoryOrder,
-            updatedAt: Date.now(),
-            userEmail: user.email || ""
-          },
-          { merge: true }
-        );
-        const statusEl = document.getElementById("auth-cloud-sync-status");
-        if (statusEl) statusEl.textContent = "● Sincronizado agora na nuvem";
-      } catch (err) {}
-    }
-
-    window.scheduleCloudSync = function () {
-      if (!currentGoogleUser || currentGoogleUser.isAnonymous || isApplyingCloudData) return;
-      clearTimeout(cloudSyncDebounce);
-      cloudSyncDebounce = setTimeout(() => {
-        pushCloudState(currentGoogleUser);
-      }, 900);
-    };
-
-    window.syncUserCloudData = async function (notify = false) {
-      if (!currentGoogleUser) return;
-      await loadOrMergeCloudData(currentGoogleUser);
-      if (notify) showToast("Listas sincronizadas com sua conta Google!");
-    };
-
-    window.openAuthModal = function () {
-      updateGoogleAuthUI(currentGoogleUser);
-      openModal("auth-modal");
-    };
-
-    window.closeAuthModal = function () {
-      if (!currentGoogleUser || currentGoogleUser.isAnonymous) return;
-      closeModal("auth-modal");
-    };
-
-    window.signInWithGoogleAccount = async function () {
-      const btn = document.getElementById("google-signin-btn");
-      if (btn) btn.disabled = true;
-      try {
-        const result = await signInWithPopup(auth, googleProvider);
-        if (result && result.user) {
-          closeAuthModal();
-          showToast(`Bem-vindo(a), ${result.user.displayName || result.user.email}!`);
-        }
-      } catch (err) {
-        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
-          try {
-            await signInWithRedirect(auth, googleProvider);
-            return;
-          } catch (redirErr) {}
-        }
-        if (err && err.code !== "auth/popup-closed-by-user") {
-          showToast("Não foi possível concluir o login Google agora.");
-        }
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    };
-
-    window.signOutGoogleAccount = async function () {
-      try {
-        await signOut(auth);
-        closeAuthModal();
-        showToast("Você saiu da conta Google.");
-      } catch (err) {
-        showToast("Erro ao sair da conta.");
-      }
-    };
-
-    getRedirectResult(auth).catch(() => {});
-
-    onAuthStateChanged(auth, async (user) => {
-      updateGoogleAuthUI(user);
-      const isLoggedIn = Boolean(user && !user.isAnonymous);
-      if (!isLoggedIn) {
-        authGateActive = true;
-        document.getElementById("auth-modal-title").textContent = "Bem-vindo ao Feirê";
-        openModal("auth-modal");
+    window.signInWithGoogleAccount = () => showToast('Aguarde a conexão com o Google e tente novamente.');
+    document.addEventListener('DOMContentLoaded', () => {
+      initEventListeners();
+      if (isDemo) {
+        state.darkMode = new URLSearchParams(location.search).get('tema') === 'escuro';
+        document.body.classList.add('demo');
+        loadDemo();
+        showWorkspace();
         return;
       }
-      if (authGateActive) {
-        closeModal("auth-modal");
-        authGateActive = false;
+      if (isOfflineCopy) {
+        document.body.classList.add('local-copy');
+        loadSettings();
+        showWorkspace();
+        return;
       }
-      await loadOrMergeCloudData(user);
+
+      try {
+        const choice = sessionStorage.getItem('feire_theme');
+        state.darkMode = choice ? choice === 'dark' : Boolean(JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY))?.darkMode);
+      } catch {}
+      applyTheme();
+      updateDemoLinks();
+      import('./cloud.js').catch(() => {
+        window.signInWithGoogleAccount = () => showToast('Não foi possível conectar ao Google. Confira sua conexão e recarregue a página.');
+      });
     });
   </script>
 </body>
