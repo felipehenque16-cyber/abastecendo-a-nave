@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada usuário só pode acessar o documento vinculado ao próprio UID.
+    match /artifacts/{appId}/users/{userId}/feira_sync/state {
+      function isOwner() {
+        return request.auth != null
+          && request.auth.uid == userId
+          && appId == "cosmo-interior";
+      }
+
+      function validPayload() {
+        return request.resource.data.keys().hasOnly([
+            "activeMonthId",
+            "months",
+            "purchaseHistory",
+            "customCategories",
+            "categoryOrder",
+            "updatedAt",
+            "userEmail"
+          ])
+          && request.resource.data.activeMonthId is string
+          && request.resource.data.activeMonthId.size() <= 7
+          && request.resource.data.months is map
+          && request.resource.data.purchaseHistory is list
+          && request.resource.data.customCategories is list
+          && request.resource.data.categoryOrder is list
+          && request.resource.data.updatedAt is int
+          && request.resource.data.userEmail is string;
+      }
+
+      allow get, list: if isOwner();
+      allow create, update: if isOwner() && validPayload();
+      allow delete: if isOwner();
+    }
+
+    // Negar qualquer caminho que não esteja explicitamente autorizado acima.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
