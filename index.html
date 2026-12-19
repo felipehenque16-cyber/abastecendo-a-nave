@@ -577,7 +577,7 @@
           </div>
           <div>
             <div class="setting-title">Compra em casal</div>
-            <div id="settings-couple-desc" class="setting-desc">Identifique quem marcou os itens neste aparelho.</div>
+            <div id="settings-couple-desc" class="setting-desc">Façam a mesma feira em dois celulares.</div>
           </div>
         </div>
         <span id="settings-couple-status" class="text-accent" style="font-size: 0.78rem; font-weight: 800;">Configurar</span>
@@ -792,29 +792,49 @@
       </div>
       <div class="modal-body">
         <div>
-          <label for="partner-name-input" class="form-label">Seu nome ou apelido na lista</label>
+          <label for="partner-name-input" class="form-label">Seu apelido nas compras pessoais</label>
           <input id="partner-name-input" type="text" class="form-input" placeholder="Ex: Amor, Filipe, Ana..." onchange="updatePartnerName(this.value)" />
         </div>
 
-        <div id="couple-connected-view" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
-          <div class="room-code-display">
-            <div>
-              <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-secondary);">CÓDIGO DA SALA LOCAL</div>
-              <div id="active-room-code" class="room-code-text">FEIRA-0000</div>
-            </div>
-            <button type="button" class="btn-primary" onclick="copyRoomCode()">Copiar</button>
+        <p id="couple-notice" role="status" aria-live="polite"></p>
+        <p id="couple-unavailable">A lista em tempo real precisa de duas contas Google e internet. A demonstração e a cópia offline não conectam a uma sala.</p>
+
+        <div id="couple-disconnected-view" class="hidden couple-stack">
+          <p>Façam a feira na mesma lista, cada um com sua conta Google. O histórico, os preços e o orçamento ficam fora.</p>
+          <label class="couple-copy-label"><input id="couple-copy-current" type="checkbox"> <span id="couple-copy-label">Copiar os produtos pendentes da lista atual, sem preços</span></label>
+          <button id="create-room-btn" type="button" class="btn-primary">Criar lista compartilhada</button>
+          <label for="join-room-input" class="form-label">Já tem convite?</label>
+          <div class="couple-inline">
+            <input id="join-room-input" type="text" class="form-input" placeholder="Cole o link ou código" autocomplete="off" spellcheck="false">
+            <button id="join-room-btn" type="button" class="btn-mint">Entrar</button>
           </div>
-          <p id="couple-sync-status" style="font-size: 0.8rem; color: var(--accent-text); font-weight: 700;">Sala local · Sem sincronização entre aparelhos</p>
-          <button type="button" class="btn-mint" style="width: 100%; justify-content: center;" onclick="copyCoupleInviteMessage()">Copiar convite para WhatsApp</button>
-          <button type="button" class="btn-secondary text-danger" style="width: 100%; justify-content: center;" onclick="leaveCoupleRoom()">Sair da sala</button>
         </div>
 
-        <div id="couple-disconnected-view" style="display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 0.82rem; color: var(--text-secondary);">O código identifica a sala neste aparelho. As alterações não são sincronizadas entre celulares.</p>
-          <button id="create-room-btn" type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="createCoupleRoom()">Criar código da sala</button>
-          <div style="display: flex; gap: 8px;">
-            <input id="join-room-input" type="text" class="form-input" placeholder="Ex: FEIRA-4829" style="text-transform: uppercase;" />
-            <button id="join-room-btn" type="button" class="btn-mint" onclick="joinCoupleRoom()">Entrar</button>
+        <div id="couple-connected-view" class="hidden couple-stack">
+          <p id="couple-sync-status" role="status" class="couple-sync-status"></p>
+          <button id="couple-copy" type="button" class="btn-mint" hidden>Copiar convite (uso único)</button>
+          <input id="couple-share-link" class="form-input" aria-label="Link de convite para copiar" readonly hidden>
+          <form id="couple-item-form" class="couple-stack">
+            <div class="couple-fields">
+              <label class="form-label">Produto<input id="couple-item-name" type="text" class="form-input" required maxlength="100" placeholder="Ex.: banana"></label>
+              <label class="form-label">Quantidade<input id="couple-item-qty" type="text" class="form-input" maxlength="40" placeholder="Ex.: 1 kg"></label>
+            </div>
+            <label class="form-label">Corredor<select id="couple-item-aisle" class="form-select"></select></label>
+            <div class="couple-inline">
+              <button id="couple-item-submit" type="submit" class="btn-primary">Adicionar</button>
+              <button id="couple-cancel-edit" type="button" class="btn-secondary" hidden>Cancelar edição</button>
+              <button id="couple-remove-item" type="button" class="btn-secondary text-danger" hidden>Remover item</button>
+            </div>
+          </form>
+          <p id="couple-count"></p>
+          <div id="couple-list"></div>
+          <button id="couple-room-action" type="button" class="btn-secondary text-danger">Encerrar lista compartilhada</button>
+          <div id="couple-close-confirm" class="couple-stack" hidden>
+            <p>A lista compartilhada será encerrada nos dois celulares. As listas pessoais continuam iguais.</p>
+            <div class="couple-inline">
+              <button id="couple-cancel-close" type="button" class="btn-secondary">Voltar</button>
+              <button id="couple-confirm-close" type="button" class="btn-primary">Encerrar lista para os dois</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1125,7 +1145,6 @@
       categoryOrder: [...DEFAULT_CATEGORY_ORDER],
       reorderAislesMode: false,
       lastToggledItemId: null,
-      coupleRoomCode: '',
       partnerName: '',
       budgetLimit: 0,
       timerRunning: false,
@@ -1303,7 +1322,6 @@
       try {
         if (!isDemo) localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(state.items));
         persistMonthsStore();
-        syncCoupleRoomState();
       } catch (err) {}
     }
 
@@ -3015,73 +3033,8 @@
       state.partnerName = String(val || '').trim();
       saveSettings();
     }
-    function createCoupleRoom() {
-      const code = 'FEIRA-' + Math.floor(1000 + Math.random() * 9000);
-      state.coupleRoomCode = code;
-      updateCoupleUI();
-      showToast(`Sala ${code} criada!`);
-    }
-    function joinCoupleRoom() {
-      const raw = String(document.getElementById('join-room-input')?.value || '').trim().toUpperCase();
-      if (!raw) { showToast('Digite o código da sala'); return; }
-      state.coupleRoomCode = raw;
-      updateCoupleUI();
-      showToast(`Sala local ${raw}!`);
-    }
-    function leaveCoupleRoom() {
-      state.coupleRoomCode = '';
-      updateCoupleUI();
-      showToast('Desconectado da sala compartilhada');
-    }
-    function copyRoomCode() {
-      if (!state.coupleRoomCode) return;
-      copyTextToClipboard(state.coupleRoomCode);
-      showToast('Código copiado!');
-    }
-    function copyCoupleInviteMessage() {
-      if (!state.coupleRoomCode) return;
-      copyTextToClipboard(`Vamos fazer a feira juntos pelo Feirê!\n\n1. Baixe o app: https://felipehenque16-cyber.github.io/abastecendo-a-nave/\n2. Abra o Feirê, toque em "Casal" e entre com o código: ${state.coupleRoomCode}\n\nO código não sincroniza as compras entre celulares. Código da sala: ${state.coupleRoomCode}`);
-      showToast('Convite copiado para o WhatsApp!');
-    }
-
     function updateCoupleUI() {
-      const connected = Boolean(state.coupleRoomCode);
-      const pillBtn = document.getElementById('couple-mode-btn');
-      const liveDot = document.getElementById('couple-live-dot');
-      const btnLabel = document.getElementById('couple-btn-label');
-      const connectedView = document.getElementById('couple-connected-view');
-      const disconnectedView = document.getElementById('couple-disconnected-view');
-      const roomCodeEl = document.getElementById('active-room-code');
-      const settingsDesc = document.getElementById('settings-couple-desc');
-      const settingsStatus = document.getElementById('settings-couple-status');
-
-      if (pillBtn) pillBtn.classList.toggle('connected', connected);
-      if (liveDot) liveDot.classList.toggle('hidden', !connected);
-      if (btnLabel) btnLabel.textContent = connected ? state.coupleRoomCode : 'Casal';
-      if (roomCodeEl) roomCodeEl.textContent = state.coupleRoomCode || 'FEIRA-0000';
-      if (connectedView) connectedView.classList.toggle('hidden', !connected);
-      if (disconnectedView) disconnectedView.classList.toggle('hidden', connected);
-      if (settingsDesc) {
-        settingsDesc.textContent = connected
-          ? `Sala local ${state.coupleRoomCode}`
-          : 'Identifique quem marcou os itens neste aparelho.';
-      }
-      if (settingsStatus) settingsStatus.textContent = connected ? 'Ativo' : 'Configurar';
-    }
-
-    function syncCoupleRoomState() {
-      if (!state.coupleRoomCode) return;
-      try {
-        if (isDemo) return;
-        localStorage.setItem(
-          `lista_feira_room_${state.coupleRoomCode}`,
-          JSON.stringify({
-            updatedAt: Date.now(),
-            updatedBy: state.partnerName || 'Parceiro(a)',
-            items: state.items,
-          })
-        );
-      } catch (err) {}
+      window.feireCouple?.refresh();
     }
 
     function handleInstallClick() {

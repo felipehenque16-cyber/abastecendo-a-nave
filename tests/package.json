@@ -1,0 +1,13 @@
+{
+  "name": "feire-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test couple-core.test.mjs",
+    "test:rules": "cd .. && npx --yes firebase-tools@14.27.0 emulators:exec --config firebase-emulator.json --project demo-feire --only firestore \"node --test tests/couple-rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "firebase": "11.6.1"
+  }
+}
