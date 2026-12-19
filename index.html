@@ -659,7 +659,9 @@
 
         <div>
           <label for="item-name" class="form-label">Nome do produto *</label>
-          <input id="item-name" type="text" class="form-input" placeholder="Ex: Filé de peito de frango" required />
+          <input id="item-name" type="text" class="form-input" placeholder="Ex: Filé de peito de frango" aria-describedby="item-aisle-hint" required />
+          <p id="item-aisle-hint" class="item-aisle-hint" role="status" aria-live="polite"></p>
+          <button id="use-suggested-aisle" class="text-accent" type="button" hidden>Usar corredor sugerido</button>
         </div>
 
         <div class="form-grid-2">
@@ -1917,6 +1919,7 @@
       if (existing) {
         populateCategorySelect();
         document.getElementById('item-category').value = existing.id;
+        updateItemAisleSuggestion();
         toggleNewAisleBox(false);
         showToast(`Corredor "${existing.short}" selecionado!`);
         return;
@@ -1939,6 +1942,7 @@
       saveSettings();
       populateCategorySelect();
       document.getElementById('item-category').value = newId;
+      updateItemAisleSuggestion();
       toggleNewAisleBox(false);
       renderAisleFilter();
       showToast(`Corredor "${formattedName}" criado!`);
@@ -2614,10 +2618,9 @@
         }
       } else {
         document.getElementById('item-modal-title').textContent = 'Novo item';
-        if (state.selectedCategory !== 'all') {
-          document.getElementById('item-category').value = state.selectedCategory;
-        }
+        document.getElementById('item-category').value = state.selectedCategory === 'all' ? 'mercearia' : state.selectedCategory;
       }
+      updateItemAisleSuggestion();
       openModal('item-modal');
       setTimeout(() => document.getElementById('item-name')?.focus(), 80);
     }
@@ -3220,7 +3223,10 @@
   .print-hint{margin:18px 0;color:#526158;font-size:12px}
   @media print{body{padding:0}.print-hint{display:none}@page{size:A4;margin:16mm}}
   @media(max-width:560px){body{padding:18px}.meta{font-size:10px}.summary-value{font-size:16px}th,td{padding:8px 5px;font-size:10px}}
-</style>
+.item-aisle-hint { color: var(--text-secondary); font-size: .84rem; margin: 6px 0 0; }
+    .item-aisle-hint:empty, #use-suggested-aisle[hidden] { display: none; }
+    #use-suggested-aisle:not([hidden]) { min-height: 44px; padding: 4px 8px; font-weight: 700; }
+  </style>
 </head>
 <body>
 <div class="page">
@@ -3371,17 +3377,54 @@
     }
 
     // Helpers
+    // Item names are classified on-device; no search service or personal data is needed.
+    const AISLE_WORDS = {
+      frutas: 'banana|bananas|abacaxi|uva|uvas|morango|morango fresco|tangerina|pera|maca|macas|mamao|melancia|melao|laranja|laranjas|limao|manga|abacate|acerola|goiaba|maracuja|kiwi|coco',
+      legumes: 'alho|alface|rucula|repolho|abobora|batata|cenoura|cebola|abobrinha|berinjela|brocolis|pepino|tomate|tomates|coentro|cheiro verde|couve|beterraba|pimentao|inhame|mandioca|chuchu|quiabo|batata doce|couve flor',
+      carnes: 'frango|peixe|tilapia|merluza|pescada|camarao|atum|ovo|ovos|carne|bife|sardinha|linguica|sobrecoxa|file de peito|peito de frango|carne moida|bacon|salmao',
+      laticinios: 'leite|ricota|requeijao|doce de leite|creme de leite|iogurte|queijo|mussarela|mucarela|coalho|parmesao|manteiga|margarina|presunto|nata|leite condensado',
+      padaria: 'pao|paes|pastel|macarrao|espaguete|parafuso|penne|torrada|biscoito|biscoitos|bolacha|bolo|croissant|baguete|lasanha|massa fresca',
+      mercearia: 'arroz|feijao|fuba|flocao|aveia|milho|farinha|acucar|lentilha|grao de bico|granola|cereal|tapioca|chocolate|pipoca|ovo de pascoa|leite de coco|oleo|atum em lata|sardinha em lata',
+      temperos: 'molho|maionese|ketchup|mostarda|vinagre|paprica|curcuma|oregano|fermento|tempero|sal|azeite|extrato de tomate|molho de tomate|pimenta do reino|polpa de tomate',
+      bebidas: 'cafe|cha|suco|agua|refrigerante|cerveja|vinho|energetico|agua de coco|leite vegetal',
+      limpeza: 'detergente|sabao|amaciante|agua sanitaria|desinfetante|esponja|papel higienico|papel toalha|saco de lixo|alveja|alvejante|multiuso|shampoo|sabonete|creme dental|pasta de dente|condicionador|desodorante',
+    };
+    const AISLE_TERMS = Object.entries(AISLE_WORDS).flatMap(([id, terms]) => terms.split('|').map(term => ({ id, term })));
+    const AISLE_EXACT = new Map(AISLE_TERMS.map(({ id, term }) => [term, id]));
+    const AISLE_PHRASES = AISLE_TERMS.filter(({ term }) => term.includes(' ')).sort((a, b) => b.term.length - a.term.length);
+
+    function suggestCategoryFromName(name, allowPrefix = true) {
+      const words = normalizeText(name).match(/[a-z]+/g) || [];
+      if (!words.length) return null;
+      const text = ' ' + words.join(' ') + ' ';
+      const phrase = AISLE_PHRASES.find(({ term }) => text.includes(' ' + term + ' '));
+      if (phrase) return phrase.id;
+      for (const word of words) {
+        const match = AISLE_EXACT.get(word);
+        if (match) return match;
+      }
+      const partial = words.at(-1);
+      if (!allowPrefix || partial.length < 3 || !/[a-z]$/i.test(normalizeText(name))) return null;
+      const candidates = new Set(AISLE_TERMS.filter(({ term }) => term.startsWith(partial)).map(({ id }) => id));
+      return candidates.size === 1 ? candidates.values().next().value : null;
+    }
+
     function inferCategoryFromName(name) {
-      const n = normalizeText(name);
-      if (/\b(banana|abacaxi|uva|morango|tangerina|pera|maca|mamao|melancia|melao|laranja|limao|manga|abacate)\b/.test(n)) return 'frutas';
-      if (/\b(alho|alface|rucula|repolho|abobora|batata|cenoura|cebola|abobrinha|berinjela|brocolis|pepino|tomate|coentro|cheiro|couve)\b/.test(n)) return 'legumes';
-      if (/\b(frango|peixe|tilapia|merluza|pescada|camarao|atum|ovo|ovos|carne|bife|sardinha|linguica)\b/.test(n)) return 'carnes';
-      if (/\b(leite|ricota|requeijao|doce de leite|iogurte|queijo|mussarela|mucarela|coalho|parmesao|manteiga|requeijao)\b/.test(n)) return 'laticinios';
-      if (/\b(pao|pastel|macarrao|espaguete|parafuso|penne|torrada|biscoito)\b/.test(n)) return 'padaria';
-      if (/\b(molho|creme de leite|maionese|ketchup|mostarda|vinagre|paprica|curcuma|oregano|fermento|tempero|sal)\b/.test(n)) return 'temperos';
-      if (/\b(cafe|cha|suco|agua|refrigerante)\b/.test(n)) return 'bebidas';
-      if (/\b(detergente|sabao|amaciante|agua sanitaria|desinfetante|esponja|papel higienico|papel toalha|saco de lixo|alveja|multiuso|shampoo|sabonete|creme dental|pasta de dente)\b/.test(n)) return 'limpeza';
-      return 'mercearia';
+      return suggestCategoryFromName(name, false) || 'mercearia';
+    }
+
+    function updateItemAisleSuggestion() {
+      const select = document.getElementById('item-category');
+      const hint = document.getElementById('item-aisle-hint');
+      const use = document.getElementById('use-suggested-aisle');
+      const suggested = suggestCategoryFromName(document.getElementById('item-name').value);
+      const suggestedAisle = suggested && CATEGORIES.find(c => c.id === suggested);
+      const pinned = select.dataset.manual || state.selectedCategory !== 'all' || document.getElementById('edit-item-id').value;
+      if (!pinned) select.value = suggested || 'mercearia';
+      const label = suggestedAisle ? 'Corredor sugerido: ' + suggestedAisle.name : '';
+      if (hint.textContent !== label) hint.textContent = label;
+      use.hidden = !suggested || select.value === suggested;
+      use.dataset.aisle = suggested || '';
     }
 
     function normalizeText(str) {
@@ -3443,11 +3486,17 @@
      */
     function initEventListeners() {
       const category = document.getElementById('item-category');
-      category.addEventListener('change', () => category.dataset.manual = 'true');
-      document.getElementById('item-name').addEventListener('input', e => {
-        if (!category.dataset.manual && state.selectedCategory === 'all' && !document.getElementById('edit-item-id').value) {
-          category.value = inferCategoryFromName(e.target.value);
-        }
+      category.addEventListener('change', () => {
+        category.dataset.manual = 'true';
+        updateItemAisleSuggestion();
+      });
+      document.getElementById('item-name').addEventListener('input', updateItemAisleSuggestion);
+      document.getElementById('use-suggested-aisle').addEventListener('click', e => {
+        if (!e.currentTarget.dataset.aisle) return;
+        category.value = e.currentTarget.dataset.aisle;
+        category.dataset.manual = 'true';
+        updateItemAisleSuggestion();
+        category.focus();
       });
       document.getElementById('search-input')?.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
