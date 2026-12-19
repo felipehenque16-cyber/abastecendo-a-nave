@@ -1,0 +1,52 @@
+// Insert only this match block inside the existing production match
+// /databases/{database}/documents. Keep every existing personal-list rule.
+match /feireCoupleRooms/{code} {
+  function signedIn() {
+    return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+  }
+  function member(room) {
+    return signedIn() && (request.auth.uid == room.owner || request.auth.uid == room.guest);
+  }
+  function canReadItems() {
+    let room = get(/databases/$(database)/documents/feireCoupleRooms/$(code)).data;
+    return member(room) && room.open == true;
+  }
+  function canWriteItems() {
+    let room = getAfter(/databases/$(database)/documents/feireCoupleRooms/$(code)).data;
+    return member(room) && room.open == true;
+  }
+  allow get: if member(resource.data);
+  allow create: if signedIn()
+    && code.matches('^[a-f0-9]{32}$')
+    && request.resource.data.keys().hasOnly(['owner','guest','open','createdAt'])
+    && request.resource.data.owner == request.auth.uid
+    && request.resource.data.guest == ''
+    && request.resource.data.open == true
+    && request.resource.data.createdAt == request.time;
+  // One outstanding invitation. Admission is atomic and never lets another
+  // account replace an existing guest or read the room before joining.
+  allow update: if signedIn() && resource.data.open == true && (
+    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest'])
+      && resource.data.guest == ''
+      && resource.data.owner != request.auth.uid
+      && request.resource.data.guest == request.auth.uid)
+    || (member(resource.data)
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+      && request.resource.data.open == false)
+  );
+  match /items/{itemId} {
+    function validItem() {
+      let item = request.resource.data;
+      return item.keys().hasOnly(['name','qty','aisle','checked','createdAt'])
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 100
+        && item.qty is string && item.qty.size() <= 40
+        && item.aisle in ['frutas','legumes','carnes','laticinios','padaria','mercearia','temperos','bebidas','limpeza']
+        && item.checked is bool;
+    }
+    allow get: if canReadItems();
+    allow list: if request.query.limit <= 200 && canReadItems();
+    allow create: if canWriteItems() && validItem() && request.resource.data.createdAt == request.time;
+    allow update: if canWriteItems() && validItem() && request.resource.data.createdAt == resource.data.createdAt;
+    allow delete: if canWriteItems();
+  }
+}

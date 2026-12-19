@@ -2081,3 +2081,23 @@ body:has(.modal-backdrop:not(.hidden)) { overflow: hidden; }
 @media (max-width: 1060px) {
   .header-actions .hide-xs { display: none; }
 }
+
+/* A lista em casal fica separada da feira pessoal. */
+#couple-modal [hidden] { display: none !important; }
+#couple-modal p { font-size: .875rem; color: var(--text-secondary); margin: 0; }
+#couple-notice:empty { display: none; }
+#couple-modal #couple-notice, #couple-modal .couple-sync-status { color: var(--accent-text); font-weight: 700; }
+.couple-stack { display: flex; flex-direction: column; gap: 10px; }
+.couple-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+.couple-inline > input { flex: 1 1 160px; min-width: 0; }
+.couple-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+.couple-copy-label { display: flex; gap: 8px; align-items: center; font-size: .875rem; }
+.couple-copy-label input { flex-shrink: 0; width: 18px; height: 18px; }
+#couple-list { display: grid; gap: 12px; }
+.couple-aisle h3 { font-size: .84rem; margin: 0 0 4px; }
+.couple-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.couple-items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.couple-items button { min-height: 44px; }
+.couple-toggle { text-align: left; justify-content: flex-start; overflow-wrap: anywhere; }
+.couple-toggle[aria-pressed=true] { opacity: .8; }
+.couple-check { flex-shrink: 0; font-weight: 700; }

@@ -10,12 +10,9 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import * as firestore from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { installCouple } from "./couple.mjs";
+const {getFirestore, doc, getDoc, setDoc} = firestore;
 
 const firebaseConfig = {
   apiKey: "AIzaSyBMi1HjmqaEvxv750TWKSPTd5MJoMrQ3ZE",
@@ -31,6 +28,11 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 await setPersistence(auth, browserLocalPersistence);
 const db = getFirestore(app);
+const couple = installCouple({
+  db, sdk:firestore, classify:inferCategoryFromName, suggest:suggestCategoryFromName, categories:CATEGORIES,
+  personalItems:()=>state.items, toast:showToast, openModal,
+});
+window.feireCouple = couple;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -242,6 +244,7 @@ getRedirectResult(auth).catch(() => {});
 
 onAuthStateChanged(auth, async (user) => {
   if (!user || user.isAnonymous) {
+    couple.authenticate(null);
     if (currentGoogleUser) location.reload();
     return;
   }
@@ -262,6 +265,9 @@ onAuthStateChanged(auth, async (user) => {
     showWorkspace();
   }
 
+  couple.authenticate(user);
+
   // Recupera os dados da nuvem depois que a interface principal já abriu.
   await loadOrMergeCloudData(user, true);
+  couple.refresh();
 });

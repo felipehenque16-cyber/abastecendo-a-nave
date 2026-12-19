@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Segregated demo project. Tests load the actual snippet before running.
+    match /{doc=**} { allow read, write: if false; }
+  }
+}
